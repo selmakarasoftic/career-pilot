@@ -1,0 +1,282 @@
+# CareerPilot Roadmap
+
+## Planning Rules
+
+The roadmap follows the professor's ten main phases:
+
+1. Constitution and Skeleton
+2. Database Schema
+3. Authentication
+4. Core Backend
+5. Core Frontend
+6. Automation (n8n)
+7. MCP Server
+8. RAG
+9. Deployment and CI/CD
+10. Final Polish
+
+Each main phase must be independently verifiable. Main phases may be divided into smaller
+task groups or pull requests when needed. Automated testing is a requirement for every
+phase, not a separate later phase.
+
+Detailed feature work must use the course workflow:
+
+1. Create a dedicated Git branch.
+2. Discuss the feature requirements with the user.
+3. Create a dated feature specification directory containing:
+   - `requirements.md`
+   - `plan.md`
+   - `validation.md`
+4. Review and approve the specifications before implementation.
+5. Implement and validate one numbered task group at a time.
+6. Commit each completed task group.
+7. Obtain at least one merged pull request for every main phase.
+8. Complete at least ten merged pull requests in total.
+9. Allow the user to manually push branches and create pull requests.
+10. Mark the phase complete only after successful validation and merge.
+
+Backend tests are required for every implementation phase and must run in CI on every pull
+request. Testing and documentation are incremental responsibilities, not final-phase
+afterthoughts.
+
+Future integrations remain documented at a high level until their course materials are
+available and the user explicitly requests implementation.
+
+## Phase 1: Constitution and Skeleton
+
+**Objective:** Establish the project constitution and create the minimal application
+skeleton.
+
+**Scope:**
+
+- Review and approve `mission.md`, `tech-stack.md`, and `roadmap.md`.
+- Create the FastAPI backend and React/Vite frontend structure.
+- Configure local PostgreSQL 17 connectivity.
+- Provide a successful `GET /health` endpoint.
+- Add `.env.example` files containing placeholder values only.
+- Document local setup and startup instructions.
+- Add the agent rules file only when the later implementation step requests it.
+
+**Testing and validation:**
+
+- Add and run backend tests for the skeleton and health endpoint.
+- Ensure CI will run tests on pull requests once CI is available.
+
+**Done when:**
+
+- The constitution, agent rules, and approved skeleton are committed.
+- FastAPI and React/Vite run locally.
+- PostgreSQL 17 is reachable by the backend.
+- `GET /health` returns a successful JSON response.
+- Setup documentation is clear and reproducible.
+- No application CRUD functionality has been implemented.
+
+**Dependencies:** None.
+
+## Phase 2: Database Schema
+
+**Objective:** Implement and validate the relational database design.
+
+**Scope:**
+
+- Create at least five application-owned tables, including users.
+- Add at least one one-to-many relationship and at least one many-to-many relationship.
+- Define models for applications, companies, statuses, interviews, deadlines, skills,
+  application-skill associations, personal notes, and required user ownership.
+- Configure SQLAlchemy and database migrations.
+- Add migration scripts and meaningful seed data.
+- Add database tests.
+
+**Testing and validation:**
+
+- Backend tests must verify migrations, seed data, relationships, persistence, and data
+  isolation constraints where applicable.
+- Tests must run in CI on the pull request.
+
+**Done when:** PostgreSQL migrations apply cleanly, seed data loads successfully, database
+tests pass, and the schema meets the table and relationship requirements.
+
+**Dependencies:** Phase 1.
+
+## Phase 3: Authentication
+
+**Objective:** Add registration, login, logout, and authenticated access.
+
+**Scope:**
+
+- Implement registration and login.
+- Implement logout and authenticated session or token behavior.
+- Hash passwords and never store plaintext passwords.
+- Protect API endpoints and frontend pages.
+- Enforce user ownership and data isolation.
+
+**Testing and validation:**
+
+- Backend tests must cover registration, login, logout, password hashing, protected
+  endpoints, and cross-user access denial.
+- Tests must run in CI on the pull request.
+
+**Done when:** Users can register, log in, and log out securely; protected resources reject
+unauthorized access; and automated tests verify data isolation.
+
+**Dependencies:** Phase 2.
+
+## Phase 4: Core Backend
+
+**Objective:** Implement and validate the MVP REST API.
+
+**Scope:**
+
+- Implement validated CRUD operations for applications, companies, statuses, interviews,
+  deadlines, skills, application-skill associations, and personal notes.
+- Implement application search and filtering by company and status.
+- Use Pydantic schemas, JSON responses, `/api` routes, and meaningful HTTP status codes.
+- Enforce authenticated ownership for every operation.
+
+**Testing and validation:**
+
+- Backend tests must cover CRUD behavior, validation, filtering, status defaults,
+  authorization, and cross-user access prevention.
+- Tests must run in CI on the pull request.
+
+**Done when:** Approved endpoints pass Pytest coverage and preserve PostgreSQL persistence
+and user isolation.
+
+**Dependencies:** Phases 2 and 3.
+
+## Phase 5: Core Frontend
+
+**Objective:** Deliver the responsive React MVP and integrate it with the API.
+
+**Scope:**
+
+- Implement authentication screens and protected frontend pages.
+- Implement the personalized dashboard and application statistics.
+- Implement applications, companies, interviews, deadlines, skills, and notes.
+- Implement search and filtering.
+- Use Zustand and centralized API calls in `services/api.js`.
+- Provide loading and error states and mobile-first responsive layouts.
+
+**Testing and validation:**
+
+- Backend integration tests must cover frontend-supported API workflows.
+- Add focused frontend tests only where they provide clear value.
+- Tests required for the phase must run in CI on the pull request.
+
+**Done when:** The MVP workflow is usable through React, CRUD operations work through the
+API and PostgreSQL, protected pages enforce authentication, and responsive states are
+validated.
+
+**Dependencies:** Phases 3 and 4.
+
+## Phase 6: Automation (n8n)
+
+**Objective:** Add one working n8n workflow connected to CareerPilot.
+
+**Scope:**
+
+- Select a small, realistic workflow, such as interview reminders.
+- Connect the workflow to the application within approved security boundaries.
+- Commit the n8n workflow export to the repository.
+- Document setup using placeholder environment values only.
+
+**Testing and validation:**
+
+- Add backend tests for application endpoints or integration behavior used by the workflow.
+- Tests must run in CI on the pull request.
+
+**Done when:** One workflow runs successfully and its export is committed with no live
+credentials or secrets.
+
+**Dependencies:** Stable core backend and course-material requirements.
+
+## Phase 7: MCP Server
+
+**Objective:** Expose selected CareerPilot operations through MCP.
+
+**Scope:**
+
+- Implement an MCP server with at least three working tools.
+- Include at least one write tool.
+- Demonstrate the tools from an agent.
+- Preserve authentication and user data isolation at the MCP boundary.
+- Document MCP setup and connection instructions.
+
+**Testing and validation:**
+
+- Backend and MCP tests must cover the tools and authorization behavior.
+- Tests must run in CI on the pull request.
+
+**Done when:** Three tools work from an agent, at least one mutates application data safely,
+and MCP connection instructions are documented.
+
+**Dependencies:** Stable core API and course-material requirements.
+
+## Phase 8: RAG
+
+**Objective:** Add a user-scoped RAG ask feature.
+
+**Scope:**
+
+- Answer questions using application data or approved documents.
+- Display source information with answers.
+- Preserve user isolation across ingestion and retrieval.
+- Document setup using placeholder environment values only.
+
+**Testing and validation:**
+
+- Add backend tests for retrieval behavior, source output, and cross-user isolation.
+- Tests must run in CI on the pull request.
+
+**Done when:** Approved questions return source-backed answers, unauthorized data cannot
+be retrieved, and setup is documented.
+
+**Dependencies:** Stable core API and course-material requirements.
+
+## Phase 9: Deployment and CI/CD
+
+**Objective:** Deploy the application and automate validation and releases.
+
+**Scope:**
+
+- Choose and implement the provider only when course requirements define the target.
+- Define infrastructure using Terraform.
+- Configure CI/CD to:
+  - Run tests on every pull request.
+  - Deploy every merge to `main`.
+  - Check the deployed `/health` endpoint.
+- Make the application publicly accessible.
+- Document the live URL and deployment setup without credentials.
+
+**Testing and validation:**
+
+- Backend tests run in CI for every pull request.
+- The deployment pipeline verifies tests and the deployed health endpoint.
+
+**Done when:** The public deployment is reachable, Terraform defines the infrastructure,
+CI/CD performs its required pull request and merge behavior, and the README includes the
+live URL.
+
+**Dependencies:** MVP and approved integration work; course deployment requirements.
+
+## Phase 10: Final Polish
+
+**Objective:** Complete final verification and project documentation.
+
+**Scope:**
+
+- Complete a README with the live URL, local setup, test instructions, and MCP connection
+  instructions.
+- Verify the MVP, data isolation, n8n export, MCP tools, RAG sources, deployment, and CI/CD.
+- Remove secrets or sensitive configuration examples.
+- Complete final project validation.
+
+**Testing and validation:**
+
+- Run all backend tests and required integration validations.
+- Ensure CI runs tests on every pull request and deployed health checks succeed.
+
+**Done when:** The README is complete, at least ten merged pull requests are confirmed,
+the MVP acceptance criteria pass, and the project is ready for course submission.
+
+**Dependencies:** Phases 1 through 9.
