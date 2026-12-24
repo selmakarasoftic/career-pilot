@@ -1,2 +1,133 @@
 # career-pilot
-AI-powered career management platform for tracking job applications, interviews, and career opportunities, built using Spec-Driven Development.
+
+CareerPilot is an AI-powered career management platform for tracking job applications,
+interviews, and career opportunities. The project is developed using Spec-Driven Development.
+
+## Technology Stack
+
+- Backend: Python, FastAPI, SQLAlchemy, Pydantic
+- Frontend: React and Vite
+- Frontend state: Zustand
+- Database: PostgreSQL 17
+- Backend tests: Pytest
+
+## Repository Structure
+
+```text
+backend/  # FastAPI application
+frontend/ # React/Vite application
+specs/    # Constitution and feature specifications
+```
+
+## Local PostgreSQL 17 Setup
+
+1. Start PostgreSQL 17 locally and open pgAdmin.
+2. Connect to the local PostgreSQL 17 server.
+3. Create an empty database named `careerpilot`.
+4. In PowerShell, copy the backend environment example:
+
+```powershell
+Copy-Item backend/.env.example backend/.env
+```
+
+5. Update `backend/.env` locally with your PostgreSQL username and password.
+   Use this connection format with the local database name:
+
+```text
+postgresql+psycopg://<username>:<password>@localhost:5432/careerpilot
+```
+
+Never commit `backend/.env` or add real credentials to this README or `.env.example`.
+
+Verify that the actual environment file is ignored:
+
+```powershell
+git check-ignore -v backend/.env
+```
+
+## Backend Setup
+
+From the repository root in Windows PowerShell:
+
+```powershell
+python -m venv backend/.venv
+backend/.venv/Scripts/python.exe -m pip install -r backend/requirements.txt
+Set-Location backend
+./.venv/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Do not use real credentials in setup commands or documentation examples.
+
+Verify the public health endpoint in a separate PowerShell window:
+
+```powershell
+curl.exe -i http://127.0.0.1:8000/health
+```
+
+Expected response:
+
+- HTTP status: `200`
+- Body: `{"status":"ok"}`
+
+## Backend Tests
+
+From the repository root:
+
+```powershell
+Set-Location backend
+./.venv/Scripts/python.exe -m pytest
+Set-Location ..
+```
+
+## Frontend Setup
+
+Copy the frontend environment example:
+
+```powershell
+Copy-Item frontend/.env.example frontend/.env
+```
+
+The frontend environment variable is:
+
+```text
+VITE_API_BASE_URL=http://localhost:8000
+```
+
+Install and start the frontend from the repository root:
+
+```powershell
+Set-Location frontend
+npm install
+npm run dev -- --host 127.0.0.1
+```
+
+Vite starts at `http://127.0.0.1:5173` by default. The frontend contains only the minimal
+React/Vite skeleton and performs a health request through `src/services/api.js`.
+
+Build the frontend production bundle:
+
+```powershell
+npm run build
+```
+
+No frontend lint script is currently configured.
+
+## Environment Files
+
+- `backend/.env.example` is a tracked placeholder example.
+- `frontend/.env.example` is a tracked placeholder example.
+- Local `backend/.env` and `frontend/.env` files are ignored by Git.
+- Never place real passwords or API keys in tracked environment examples or documentation.
+
+Verify ignored local environment files:
+
+```powershell
+git check-ignore -v backend/.env frontend/.env
+```
+
+## Constitution and Specifications
+
+- Mission: `specs/mission.md`
+- Technology stack: `specs/tech-stack.md`
+- Roadmap: `specs/roadmap.md`
+- Repository Skeleton phase: `specs/2026-12-24-repo-skeleton/`
