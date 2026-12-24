@@ -44,6 +44,8 @@ available and the user explicitly requests implementation.
 
 ## Phase 1: Constitution and Skeleton
 
+**Status: Completed — validated and merged in PR #2.**
+
 **Objective:** Establish the project constitution and create the minimal application
 skeleton.
 
