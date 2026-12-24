@@ -58,6 +58,73 @@ Set-Location backend
 
 Do not use real credentials in setup commands or documentation examples.
 
+Verify the public health endpoint in a separate PowerShell window:
+
+```powershell
+curl.exe -i http://127.0.0.1:8000/health
+```
+
+Expected response:
+
+- HTTP status: `200`
+- Body: `{"status":"ok"}`
+
+## Backend Tests
+
+From the repository root:
+
+```powershell
+Set-Location backend
+./.venv/Scripts/python.exe -m pytest
+Set-Location ..
+```
+
+## Frontend Setup
+
+Copy the frontend environment example:
+
+```powershell
+Copy-Item frontend/.env.example frontend/.env
+```
+
+The frontend environment variable is:
+
+```text
+VITE_API_BASE_URL=http://localhost:8000
+```
+
+Install and start the frontend from the repository root:
+
+```powershell
+Set-Location frontend
+npm install
+npm run dev -- --host 127.0.0.1
+```
+
+Vite starts at `http://127.0.0.1:5173` by default. The frontend contains only the minimal
+React/Vite skeleton and performs a health request through `src/services/api.js`.
+
+Build the frontend production bundle:
+
+```powershell
+npm run build
+```
+
+No frontend lint script is currently configured.
+
+## Environment Files
+
+- `backend/.env.example` is a tracked placeholder example.
+- `frontend/.env.example` is a tracked placeholder example.
+- Local `backend/.env` and `frontend/.env` files are ignored by Git.
+- Never place real passwords or API keys in tracked environment examples or documentation.
+
+Verify ignored local environment files:
+
+```powershell
+git check-ignore -v backend/.env frontend/.env
+```
+
 ## Constitution and Specifications
 
 - Mission: `specs/mission.md`
