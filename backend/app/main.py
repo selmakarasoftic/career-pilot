@@ -5,6 +5,12 @@ from fastapi.responses import JSONResponse
 
 from app.config import settings
 from app.auth import router as auth_router
+from app.applications import router as applications_router
+from app.companies import router as companies_router
+from app.interviews_deadlines import deadlines_router, interviews_router
+from app.skills import application_skills_router, skills_router
+from app.notes import router as notes_router
+from app.statuses import router as statuses_router
 
 app = FastAPI(title="CareerPilot API")
 
@@ -17,6 +23,14 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
+app.include_router(companies_router)
+app.include_router(applications_router)
+app.include_router(interviews_router)
+app.include_router(deadlines_router)
+app.include_router(skills_router)
+app.include_router(application_skills_router)
+app.include_router(notes_router)
+app.include_router(statuses_router)
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(
