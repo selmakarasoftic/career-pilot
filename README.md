@@ -145,6 +145,36 @@ Remove-Item Env:N8N_REMINDER_ROLE_PASSWORD
 
 Do not commit or print the reminder-role password.
 
+## n8n Interview Reminder Setup
+
+The exported workflow is at `automations/interview-reminders.json`. It uses the
+existing `upcoming_interview_reminders` PostgreSQL view and runs once daily.
+
+1. Start n8n locally and import `automations/interview-reminders.json`.
+2. Configure a local PostgreSQL n8n credential for the dedicated reminder login.
+   Use placeholders outside the exported workflow:
+
+```text
+Host: <postgres-host>
+Port: <postgres-port>
+Database: <database-name>
+User: <n8n-reminder-login>
+Password: <out-of-band password>
+```
+
+3. Configure a local Gmail OAuth2 credential in n8n. Never export or commit OAuth
+   credentials or access tokens.
+4. Keep the Schedule Trigger active for the configured daily run.
+5. The PostgreSQL node queries only `public.upcoming_interview_reminders` and selects
+   interviews scheduled more than now and no later than 24 hours ahead.
+6. The Gmail node sends to `{{ $json.recipient_email }}`. It does not use a hardcoded
+   test recipient.
+
+The workflow was successfully executed manually in the local n8n browser UI.
+All three nodes completed successfully, and a controlled email delivery test
+received the reminder. The committed JSON contains credential references only,
+not live database or email credentials.
+
 Copy the frontend environment example:
 
 ```powershell
