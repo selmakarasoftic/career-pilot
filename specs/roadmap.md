@@ -158,7 +158,7 @@ and user isolation.
 
 ## Immediate Prerequisite Before Phase 5: Backend CI
 
-**Status: Approved for implementation.**
+**Status: Validated in GitHub Actions; pending PR merge.**
 
 **Objective:** Run the complete existing backend test suite on every pull request using
 the existing PostgreSQL test database setup. This adds automated verification for tests
@@ -179,7 +179,7 @@ fails the check when setup or tests fail.
 
 ## Phase 5: Core Frontend
 
-**Status: Paused pending completion of the Backend CI prerequisite.**
+**Status: Paused pending merge of the validated Backend CI prerequisite.**
 
 **Objective:** Deliver the responsive React MVP and integrate it with the API.
 

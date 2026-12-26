@@ -1,6 +1,6 @@
 # Backend CI Validation
 
-**Status: Local validation passed; GitHub Actions validation is pending a pull request.**
+**Status: Local and GitHub Actions validation passed; pending PR merge.**
 
 Phases 1 through 4 were validated locally before this CI workflow. The local checks below
 confirm the existing test setup and full backend suite; they do not replace a successful
@@ -15,11 +15,11 @@ GitHub Actions run.
 - `python -m pytest` ran from `backend/` without test selection or exclusions:
   **82 passed** (5 warnings).
 
-## Pending GitHub Actions Validation
+## GitHub Actions Validation
 
-- Confirm that every pull request starts the workflow, the PostgreSQL service is healthy,
-  and the workflow completes with all tests passing.
-- Do not mark backend CI validated until this pull-request run succeeds.
+- The `backend-tests` job passed in 43 seconds.
+- All 82 backend tests completed successfully.
+- The validated change remains pending PR merge.
 
 ## Scope and Safety
 
