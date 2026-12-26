@@ -11,3 +11,7 @@ def verify_test_database(connection: Connection) -> None:
         raise RuntimeError(
             f"Destructive database operations require {TEST_DATABASE_NAME}"
         )
+
+
+def is_destructive_schema_command(command_name: str | None) -> bool:
+    return command_name in {"downgrade", "stamp"}

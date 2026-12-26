@@ -11,9 +11,9 @@ After implementation adds the Alembic configuration and explicitly selects
 `careerpilot_test`, run from `backend/`:
 
 ```powershell
-.\.venv\Scripts\python.exe -m alembic upgrade head
-.\.venv\Scripts\python.exe -m alembic downgrade base
-.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m alembic -x target=test upgrade head
+.\.venv\Scripts\python.exe -m alembic -x target=test downgrade base
+.\.venv\Scripts\python.exe -m alembic -x target=test upgrade head
 ```
 
 Expected results:

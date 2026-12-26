@@ -6,7 +6,10 @@ from sqlalchemy.engine import URL, make_url
 from sqlalchemy.pool import NullPool
 
 from app.config import settings
-from app.database_safety import verify_test_database
+from app.database_safety import (
+    is_destructive_schema_command,
+    verify_test_database,
+)
 from app.models import Base
 
 config = context.config
@@ -25,20 +28,19 @@ def get_database_target() -> tuple[URL, str]:
     raise RuntimeError("Alembic target must be either 'app' or 'test'")
 
 
-def is_schema_mutation_command() -> bool:
+def get_command_name() -> str | None:
     command_info = getattr(config.cmd_opts, "cmd", None)
     command = command_info[0] if command_info else None
-    return command is not None and command.__name__ in {
-        "upgrade",
-        "downgrade",
-        "stamp",
-    }
+    return command.__name__ if command is not None else None
 
 
 def run_migrations_online() -> None:
     url, target = get_database_target()
-    if is_schema_mutation_command() and target != "test":
-        raise RuntimeError("Alembic schema changes require '-x target=test'")
+    command_name = get_command_name()
+    if is_destructive_schema_command(command_name) and target != "test":
+        raise RuntimeError(
+            "Alembic downgrade and stamp require '-x target=test'"
+        )
 
     connectable = create_engine(url, poolclass=NullPool)
     try:

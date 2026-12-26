@@ -6,7 +6,10 @@ from unittest.mock import Mock
 import pytest
 
 from app.config import Settings
-from app.database_safety import verify_test_database
+from app.database_safety import (
+    is_destructive_schema_command,
+    verify_test_database,
+)
 
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -50,9 +53,9 @@ def test_destructive_safety_check_rejects_other_connected_databases(
 
 @pytest.mark.parametrize(
     ("command", "revision"),
-    [("upgrade", "head"), ("downgrade", "base"), ("stamp", "head")],
+    [("downgrade", "base"), ("stamp", "head")],
 )
-def test_alembic_schema_changes_require_explicit_test_target(
+def test_alembic_destructive_changes_require_explicit_test_target(
     command: str, revision: str
 ) -> None:
     result = subprocess.run(
@@ -72,4 +75,13 @@ def test_alembic_schema_changes_require_explicit_test_target(
     )
 
     assert result.returncode != 0
-    assert "Alembic schema changes require '-x target=test'" in result.stderr
+    assert "require '-x target=test'" in result.stderr
+
+
+@pytest.mark.parametrize("command", ["downgrade", "stamp"])
+def test_destructive_command_classification(command: str) -> None:
+    assert is_destructive_schema_command(command)
+
+
+def test_upgrade_is_not_destructive_command() -> None:
+    assert not is_destructive_schema_command("upgrade")

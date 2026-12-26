@@ -88,6 +88,14 @@ PostgreSQL-backed migrations, seed data, and tests use the disposable
 `TEST_DATABASE_URL` in `backend/.env` to a local connection using
 `careerpilot_test`.
 
+Normal application upgrades use the configured application database:
+
+```powershell
+.\.venv\Scripts\python.exe -m alembic upgrade head
+```
+
+Destructive migration validation remains restricted to `careerpilot_test`.
+
 From `backend/`:
 
 ```powershell
