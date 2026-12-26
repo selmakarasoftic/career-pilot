@@ -130,6 +130,8 @@ unauthorized access; and automated tests verify data isolation.
 
 ## Phase 4: Core Backend
 
+**Status: Completed — validated and merged in PR #8.**
+
 **Objective:** Implement and validate the MVP REST API.
 
 **Scope:**
