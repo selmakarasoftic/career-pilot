@@ -78,7 +78,12 @@ def update_company(
         company_id,
         current_user.id,
     )
-    if "name" in payload.model_fields_set and payload.name is not None:
+    if "name" in payload.model_fields_set and payload.name is None:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="name cannot be null",
+        )
+    if "name" in payload.model_fields_set:
         company.name = payload.name
     if "website" in payload.model_fields_set:
         company.website = payload.website

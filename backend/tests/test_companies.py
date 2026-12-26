@@ -149,6 +149,24 @@ def test_company_create_rejects_empty_name(client):
     assert response.status_code == 422
 
 
+def test_company_update_rejects_null_name(client):
+    auth = register_user(client, "company-owner")
+    headers = auth_headers(auth["access_token"])
+    created = client.post(
+        "/api/companies",
+        json={"name": "Non-null name"},
+        headers=headers,
+    )
+
+    response = client.put(
+        f"/api/companies/{created.json()['id']}",
+        json={"name": None},
+        headers=headers,
+    )
+
+    assert response.status_code == 422
+
+
 def test_company_isolation_returns_404_for_other_owner(client):
     owner = register_user(client, "company-owner")
     other = register_user(client, "company-other")
