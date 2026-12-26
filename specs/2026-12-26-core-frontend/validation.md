@@ -1,8 +1,7 @@
 # Core Frontend Validation
 
-**Status: Specification approved by the user on 2026-12-26. Task Groups 1–5 are implemented;
-local automated and manual validations passed. GitHub CI validation and PR merge remain
-pending, so Phase 5 is not complete.**
+**Status: Phase 5 validation passed; implementation was merged in PR #11 on 2026-12-26.
+Both GitHub Actions jobs passed.**
 
 ## Automated Checks
 
@@ -57,13 +56,11 @@ visible errors and empty states, and responsive review at 320 CSS pixels and des
 - `frontend`: `npm run build` — passed locally.
 - Workflow diff review confirmed the existing backend job is unchanged and the separate
   frontend job runs both required commands.
-- `actionlint` was unavailable locally. GitHub Actions validation remains pending until
-  the pull request.
+- `actionlint` was unavailable locally; GitHub Actions validated both jobs on PR #11.
 
 ## Completion
 
 Phase 5 validation succeeds when the existing backend suite and frontend build pass, the
 pull-request workflow runs both checks without changing the backend job, and the
-functional and responsive acceptance checks pass. The roadmap phase remains incomplete
-until GitHub Actions validates both jobs and the user confirms the pull request has been
-merged.
+functional and responsive acceptance checks pass. These criteria passed, and the pull
+request was merged. Phase 5 is complete.

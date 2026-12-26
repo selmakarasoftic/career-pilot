@@ -3,7 +3,8 @@
 ## Phase and Approval Status
 
 - Phase: 5 — Core Frontend
-- Specification status: Approved by the user on 2026-12-26; implementation not started.
+- Specification status: Approved by the user on 2026-12-26; implementation and validation
+  completed and merged in PR #11.
 - Branch: `feature/phase-5-core-frontend`
 - Pull request creation, pushing, and merging are performed manually by the user.
 
