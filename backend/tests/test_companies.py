@@ -167,6 +167,41 @@ def test_company_update_rejects_null_name(client):
     assert response.status_code == 422
 
 
+def test_company_delete_conflicts_when_applications_reference_it(client):
+    auth = register_user(client, "company-owner")
+    headers = auth_headers(auth["access_token"])
+    company = client.post(
+        "/api/companies",
+        json={"name": "Referenced Company"},
+        headers=headers,
+    )
+    assert company.status_code == 201
+    application = client.post(
+        "/api/applications",
+        json={
+            "company_id": company.json()["id"],
+            "job_title": "Linked Application",
+        },
+        headers=headers,
+    )
+    assert application.status_code == 201
+
+    response = client.delete(
+        f"/api/companies/{company.json()['id']}",
+        headers=headers,
+    )
+
+    assert response.status_code == 409
+    assert client.get(
+        f"/api/companies/{company.json()['id']}",
+        headers=headers,
+    ).status_code == 200
+    assert client.get(
+        f"/api/applications/{application.json()['id']}",
+        headers=headers,
+    ).status_code == 200
+
+
 def test_company_isolation_returns_404_for_other_owner(client):
     owner = register_user(client, "company-owner")
     other = register_user(client, "company-other")

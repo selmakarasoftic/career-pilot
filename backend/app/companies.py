@@ -112,5 +112,12 @@ def delete_company(
         current_user.id,
     )
     db.delete(company)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Company cannot be deleted while applications reference it",
+        ) from None
     return Response(status_code=status.HTTP_204_NO_CONTENT)
