@@ -10,6 +10,9 @@ from app.models import (
     ApplicationSkill,
     ApplicationStatus,
     Company,
+    Deadline,
+    Interview,
+    PersonalNote,
     Skill,
     User,
 )
@@ -181,3 +184,98 @@ def test_database_rejects_cross_user_skill_association(migrated_test_engine):
                     )
         finally:
             transaction.rollback()
+
+
+def test_database_persists_all_entities_and_relationships(migrated_test_engine):
+    with migrated_test_engine.begin() as connection:
+        user_id = connection.scalar(
+            insert(User)
+            .values(email=f"persistence-{uuid4()}@example.test")
+            .returning(User.id)
+        )
+        company_id = connection.scalar(
+            insert(Company)
+            .values(user_id=user_id, name=f"Persistent Co {uuid4()}")
+            .returning(Company.id)
+        )
+        application_id = connection.scalar(
+            insert(Application)
+            .values(
+                user_id=user_id,
+                company_id=company_id,
+                job_title="Persistent application",
+            )
+            .returning(Application.id)
+        )
+        interview_id = connection.scalar(
+            insert(Interview)
+            .values(
+                user_id=user_id,
+                application_id=application_id,
+                scheduled_at="2030-01-15T15:00:00+00:00",
+            )
+            .returning(Interview.id)
+        )
+        deadline_id = connection.scalar(
+            insert(Deadline)
+            .values(
+                user_id=user_id,
+                application_id=application_id,
+                title="Persistent deadline",
+                due_at="2030-01-10T17:00:00+00:00",
+            )
+            .returning(Deadline.id)
+        )
+        skill_id = connection.scalar(
+            insert(Skill)
+            .values(user_id=user_id, name=f"Skill {uuid4()}")
+            .returning(Skill.id)
+        )
+        connection.execute(
+            insert(ApplicationSkill).values(
+                user_id=user_id,
+                application_id=application_id,
+                skill_id=skill_id,
+            )
+        )
+        note_id = connection.scalar(
+            insert(PersonalNote)
+            .values(
+                user_id=user_id,
+                application_id=application_id,
+                content="Persistent synthetic note.",
+            )
+            .returning(PersonalNote.id)
+        )
+
+    with migrated_test_engine.connect() as reloaded:
+        assert reloaded.scalar(
+            select(User.id).where(User.id == user_id)
+        ) == user_id
+        assert reloaded.scalar(
+            select(Company.id).where(Company.id == company_id)
+        ) == company_id
+        assert reloaded.scalar(
+            select(Application.id).where(Application.id == application_id)
+        ) == application_id
+        assert reloaded.scalar(
+            select(Interview.id).where(Interview.id == interview_id)
+        ) == interview_id
+        assert reloaded.scalar(
+            select(Deadline.id).where(Deadline.id == deadline_id)
+        ) == deadline_id
+        assert reloaded.scalar(
+            select(Skill.id).where(Skill.id == skill_id)
+        ) == skill_id
+        assert reloaded.scalar(
+            select(ApplicationSkill.user_id).where(
+                ApplicationSkill.application_id == application_id,
+                ApplicationSkill.skill_id == skill_id,
+            )
+        ) == user_id
+        assert reloaded.scalar(
+            select(PersonalNote.id).where(PersonalNote.id == note_id)
+        ) == note_id
+
+    with migrated_test_engine.begin() as cleanup:
+        cleanup.execute(text("DELETE FROM users WHERE id = :user_id"), {"user_id": user_id})

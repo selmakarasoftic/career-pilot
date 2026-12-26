@@ -81,6 +81,36 @@ Set-Location ..
 
 ## Frontend Setup
 
+## Database Schema Commands
+
+PostgreSQL-backed migrations, seed data, and tests use the disposable
+`careerpilot_test` database. Provision that database separately and set
+`TEST_DATABASE_URL` in `backend/.env` to a local connection using
+`careerpilot_test`.
+
+From `backend/`:
+
+```powershell
+.\.venv\Scripts\python.exe -m alembic -x target=test upgrade head
+.\.venv\Scripts\python.exe -m alembic -x target=test downgrade base
+.\.venv\Scripts\python.exe -m alembic -x target=test upgrade head
+.\.venv\Scripts\python.exe scripts/seed_database.py
+.\.venv\Scripts\python.exe -m pytest
+```
+
+The seed command is repeatable and only modifies `careerpilot_test`.
+
+After migrating `careerpilot_test`, provision the dedicated n8n reminder login
+by supplying its password out-of-band through the process environment:
+
+```powershell
+$env:N8N_REMINDER_ROLE_PASSWORD = "<out-of-band placeholder>"
+.\.venv\Scripts\python.exe scripts/provision_n8n_reminder_role.py
+Remove-Item Env:N8N_REMINDER_ROLE_PASSWORD
+```
+
+Do not commit or print the reminder-role password.
+
 Copy the frontend environment example:
 
 ```powershell

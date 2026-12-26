@@ -62,6 +62,12 @@ def test_reminder_role_permissions(reminder_engine, reminder_role):
                 )
 
             with pytest.raises(DBAPIError):
+                connection.execute(text("UPDATE users SET email = email"))
+
+            with pytest.raises(DBAPIError):
+                connection.execute(text("DELETE FROM users"))
+
+            with pytest.raises(DBAPIError):
                 connection.execute(
                     text("CREATE TABLE public.unauthorized_role_change (id integer)")
                 )
