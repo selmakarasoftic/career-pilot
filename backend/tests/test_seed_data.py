@@ -1,4 +1,5 @@
 import pytest
+from unittest.mock import Mock
 from sqlalchemy import create_engine, func, select, text
 
 from app.config import settings
@@ -96,3 +97,15 @@ def test_seed_data_is_repeatable_and_preserves_statuses(seed_engine):
             assert note_count == 1
         finally:
             transaction.rollback()
+
+
+@pytest.mark.parametrize("database_name", ["unrelated"])
+def test_seed_database_rejects_unknown_database_name(database_name):
+    connection = Mock()
+    connection.scalar.return_value = database_name
+
+    with pytest.raises(
+        RuntimeError,
+        match="requires careerpilot or careerpilot_test",
+    ):
+        seed_database(connection)

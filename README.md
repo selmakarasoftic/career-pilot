@@ -102,11 +102,13 @@ From `backend/`:
 .\.venv\Scripts\python.exe -m alembic -x target=test upgrade head
 .\.venv\Scripts\python.exe -m alembic -x target=test downgrade base
 .\.venv\Scripts\python.exe -m alembic -x target=test upgrade head
-.\.venv\Scripts\python.exe scripts/seed_database.py
+.\.venv\Scripts\python.exe scripts/seed_database.py --target test
 .\.venv\Scripts\python.exe -m pytest
 ```
 
-The seed command is repeatable and only modifies `careerpilot_test`.
+The seed command is repeatable and non-destructive. Use `--target test` for
+`careerpilot_test` or `--target app` only after verifying `DATABASE_URL`
+targets `careerpilot`.
 
 After migrating `careerpilot_test`, provision the dedicated n8n reminder login
 by supplying its password out-of-band through the process environment:

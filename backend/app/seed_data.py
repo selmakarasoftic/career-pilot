@@ -84,8 +84,10 @@ def _get_or_create_application(
 
 def seed_database(connection: Connection) -> None:
     database_name = connection.scalar(text("SELECT current_database()"))
-    if database_name != "careerpilot_test":
-        raise RuntimeError("Development seed data requires careerpilot_test")
+    if database_name not in {"careerpilot", "careerpilot_test"}:
+        raise RuntimeError(
+            "Development seed data requires careerpilot or careerpilot_test"
+        )
 
     expected_statuses = connection.execute(
         select(ApplicationStatus.code)
