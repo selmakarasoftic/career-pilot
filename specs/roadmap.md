@@ -77,6 +77,8 @@ skeleton.
 
 ## Phase 2: Database Schema
 
+**Status: Completed — validated and merged in PR #4.**
+
 **Objective:** Implement and validate the relational database design.
 
 **Scope:**
