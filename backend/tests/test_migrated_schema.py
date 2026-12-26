@@ -16,6 +16,7 @@ from app.models import (
     Skill,
     User,
 )
+from app.security import hash_password, verify_password
 
 
 @pytest.fixture(scope="module")
@@ -61,6 +62,41 @@ def test_migrations_created_required_schema_and_status_data(migrated_test_engine
             "rejected": "Rejected",
             "withdrawn": "Withdrawn",
         }
+
+
+def test_users_password_hash_column_exists(migrated_test_engine):
+    inspector = inspect(migrated_test_engine)
+    user_columns = {column["name"] for column in inspector.get_columns("users")}
+
+    assert "password_hash" in user_columns
+
+
+def test_password_hash_persists_as_hash_without_plaintext(migrated_test_engine):
+    plaintext_password = "minimum8"
+
+    with migrated_test_engine.begin() as connection:
+        user_id = connection.scalar(
+            insert(User)
+            .values(
+                email=f"auth-{uuid4()}@example.test",
+                password_hash=hash_password(plaintext_password),
+            )
+            .returning(User.id)
+        )
+
+    with migrated_test_engine.connect() as connection:
+        persisted_hash = connection.scalar(
+            select(User.password_hash).where(User.id == user_id)
+        )
+
+    assert persisted_hash != plaintext_password
+    assert verify_password(plaintext_password, persisted_hash)
+
+    with migrated_test_engine.begin() as cleanup:
+        cleanup.execute(
+            text("DELETE FROM users WHERE id = :user_id"),
+            {"user_id": user_id},
+        )
 
 
 def test_database_default_persists_saved_status(migrated_test_engine):
