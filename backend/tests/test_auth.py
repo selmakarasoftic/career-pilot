@@ -100,6 +100,24 @@ def test_register_validates_email_and_password(client, payload, expected_status)
     response = client.post("/api/auth/register", json=payload)
 
     assert response.status_code == expected_status
+    response_text = response.text.lower()
+    assert "password_hash" not in response_text
+    assert payload["password"] not in response_text
+
+
+def test_validation_errors_do_not_echo_password_values(client):
+    password = "short-password"
+    email = "malformed"
+
+    response = client.post(
+        "/api/auth/register",
+        json={"email": email, "password": password},
+    )
+
+    assert response.status_code == 422
+    assert password not in response.text
+    assert '"password"' not in response.text
+    assert "password_hash" not in response.text
 
 
 def test_login_succeeds_with_registered_credentials(client):

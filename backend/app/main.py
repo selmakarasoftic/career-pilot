@@ -1,5 +1,7 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.config import settings
 from app.auth import router as auth_router
@@ -15,6 +17,28 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(
+    request: Request,
+    exc: RequestValidationError,
+) -> JSONResponse:
+    detail = [
+        {
+            "type": error["type"],
+            "loc": (
+                ["body"]
+                if any(
+                    str(part).lower() in {"password", "password_hash"}
+                    for part in error["loc"]
+                )
+                else error["loc"]
+            ),
+            "msg": error["msg"],
+        }
+        for error in exc.errors()
+    ]
+    return JSONResponse(status_code=422, content={"detail": detail})
 
 
 @app.get("/health")

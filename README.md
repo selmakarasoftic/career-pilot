@@ -45,6 +45,30 @@ Verify that the actual environment file is ignored:
 git check-ignore -v backend/.env
 ```
 
+## Authentication Setup
+
+Phase 3 uses JWT bearer authentication. Configure these placeholders only in
+the local `backend/.env` file:
+
+```text
+JWT_SECRET_KEY=<local-development-secret>
+JWT_ALGORITHM=HS256
+JWT_ACCESS_TOKEN_MINUTES=30
+CORS_ORIGINS=http://localhost:5173
+```
+
+Use the local placeholder names in `backend/.env.example`; never commit a real
+JWT signing secret. Registration accepts an email and a password of at least
+8 characters. Login and protected account requests use:
+
+```text
+Authorization: Bearer <access-token>
+```
+
+Logout is stateless: the backend confirms the authenticated request and the
+frontend removes the stored token. There is no refresh-token or server-side
+token-revocation behavior.
+
 ## Backend Setup
 
 From the repository root in Windows PowerShell:
@@ -100,7 +124,7 @@ From `backend/`:
 
 ```powershell
 .\.venv\Scripts\python.exe -m alembic -x target=test upgrade head
-.\.venv\Scripts\python.exe -m alembic -x target=test downgrade base
+.\.venv\Scripts\python.exe -m alembic -x target=test downgrade -1
 .\.venv\Scripts\python.exe -m alembic -x target=test upgrade head
 .\.venv\Scripts\python.exe scripts/seed_database.py --target test
 .\.venv\Scripts\python.exe -m pytest
