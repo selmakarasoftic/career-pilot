@@ -37,7 +37,10 @@ Detailed feature work must use the course workflow:
 
 Backend tests are required for every implementation phase and must run in CI on every pull
 request. Testing and documentation are incremental responsibilities, not final-phase
-afterthoughts.
+afterthoughts. Phases 1 through 4 were validated locally before CI was introduced. A
+minimal backend test workflow is now an immediate prerequisite to Phase 5: it runs their
+existing tests in CI and enables automated checks for subsequent pull requests. It does
+not include deployment or infrastructure.
 
 Future integrations remain documented at a high level until their course materials are
 available and the user explicitly requests implementation.
@@ -153,7 +156,30 @@ and user isolation.
 
 **Dependencies:** Phases 2 and 3.
 
+## Immediate Prerequisite Before Phase 5: Backend CI
+
+**Status: Approved for implementation.**
+
+**Objective:** Run the complete existing backend test suite on every pull request using
+the existing PostgreSQL test database setup. This adds automated verification for tests
+that were previously validated locally; it does not reopen Phases 1 through 4.
+
+**Scope:**
+
+- Add a GitHub Actions workflow for pull requests.
+- Use PostgreSQL 17 and the existing `careerpilot_test` database safeguards.
+- Install the existing backend requirements, apply the existing test migrations and seed
+  data, and run all backend tests.
+- Do not add dependencies, change tests, or introduce deployment behavior.
+
+**Done when:** The workflow passes the complete backend test suite on a pull request and
+fails the check when setup or tests fail.
+
+**Dependencies:** Phases 1 through 4.
+
 ## Phase 5: Core Frontend
+
+**Status: Paused pending completion of the Backend CI prerequisite.**
 
 **Objective:** Deliver the responsive React MVP and integrate it with the API.
 
@@ -250,21 +276,20 @@ be retrieved, and setup is documented.
 
 - Choose and implement the provider only when course requirements define the target.
 - Define infrastructure using Terraform.
-- Configure CI/CD to:
-  - Run tests on every pull request.
-  - Deploy every merge to `main`.
-  - Check the deployed `/health` endpoint.
+- Extend the existing pull-request test workflow to deploy every merge to `main`.
+- Check the deployed `/health` endpoint after deployment.
 - Make the application publicly accessible.
 - Document the live URL and deployment setup without credentials.
 
 **Testing and validation:**
 
 - Backend tests run in CI for every pull request.
-- The deployment pipeline verifies tests and the deployed health endpoint.
+- The deployment pipeline deploys merges to `main` and verifies the deployed health
+  endpoint.
 
 **Done when:** The public deployment is reachable, Terraform defines the infrastructure,
-CI/CD performs its required pull request and merge behavior, and the README includes the
-live URL.
+CI runs backend tests for every pull request, deployment occurs on merges to `main`, the
+deployed health check succeeds, and the README includes the live URL.
 
 **Dependencies:** MVP and approved integration work; course deployment requirements.
 
