@@ -7,6 +7,7 @@ from app.config import settings
 from app.auth import router as auth_router
 from app.applications import router as applications_router
 from app.companies import router as companies_router
+from app.interviews_deadlines import deadlines_router, interviews_router
 
 app = FastAPI(title="CareerPilot API")
 
@@ -21,6 +22,8 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(companies_router)
 app.include_router(applications_router)
+app.include_router(interviews_router)
+app.include_router(deadlines_router)
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(
