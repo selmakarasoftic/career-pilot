@@ -1,20 +1,28 @@
 import { useEffect, useState } from "react";
 import {
   createApplication,
+  createCompany,
+  createSkill,
   deleteApplication,
+  deleteCompany,
+  deleteSkill,
   getApplication,
   getHealth,
   getMe,
   listApplications,
   listCompanies,
-  listStatuses,
-  listInterviews,
   listDeadlines,
+  listInterviews,
+  listSkills,
+  listStatuses,
   login,
   logout,
   register,
   updateApplication,
+  updateCompany,
+  updateSkill,
 } from "./services/api.js";
+import ApplicationRelatedResources from "./ApplicationRelatedResources.jsx";
 import { useAuthStore } from "./store/useAuthStore.js";
 import { useHealthStore } from "./store/useHealthStore.js";
 import { useResourceStore } from "./store/useResourceStore.js";
@@ -195,6 +203,8 @@ function Dashboard() {
         <nav aria-label="Primary navigation">
           <button type="button" onClick={() => navigate("/dashboard")}>Dashboard</button>
           <button type="button" onClick={() => navigate("/applications")}>Applications</button>
+          <button type="button" onClick={() => navigate("/companies")}>Companies</button>
+          <button type="button" onClick={() => navigate("/skills")}>Skills</button>
         </nav>
         <div className="account">
           {currentUser && <span>{currentUser.email}</span>}
@@ -267,12 +277,241 @@ function ApplicationNavigation({ authenticatedUser, onLogout }) {
       <nav aria-label="Primary navigation">
         <button type="button" onClick={() => navigate("/dashboard")}>Dashboard</button>
         <button type="button" onClick={() => navigate("/applications")}>Applications</button>
+        <button type="button" onClick={() => navigate("/companies")}>Companies</button>
+        <button type="button" onClick={() => navigate("/skills")}>Skills</button>
       </nav>
       <div className="account">
         {authenticatedUser && <span>{authenticatedUser.email}</span>}
         <button type="button" onClick={onLogout}>Logout</button>
       </div>
     </header>
+  );
+}
+
+const managementResources = {
+  companies: {
+    label: "Companies",
+    singular: "Company",
+    list: listCompanies,
+    create: createCompany,
+    update: updateCompany,
+    remove: deleteCompany,
+    website: true,
+  },
+  skills: {
+    label: "Skills",
+    singular: "Skill",
+    list: listSkills,
+    create: createSkill,
+    update: updateSkill,
+    remove: deleteSkill,
+    website: false,
+  },
+};
+
+function ResourceManagementPage({ resourceType }) {
+  const accessToken = useAuthStore((state) => state.accessToken);
+  const user = useAuthStore((state) => state.user);
+  const clearAuthenticated = useAuthStore((state) => state.clearAuthenticated);
+  const resource = managementResources[resourceType];
+  const [rows, setRows] = useState([]);
+  const [editing, setEditing] = useState(null);
+  const [name, setName] = useState("");
+  const [website, setWebsite] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  async function reloadRows() {
+    const items = await resource.list(accessToken);
+    if (useAuthStore.getState().accessToken !== accessToken) return false;
+    setRows(items);
+    return true;
+  }
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError("");
+    resource.list(accessToken)
+      .then((items) => {
+        if (active && useAuthStore.getState().accessToken === accessToken) {
+          setRows(items);
+        }
+      })
+      .catch((requestError) => {
+        if (!active || useAuthStore.getState().accessToken !== accessToken) return;
+        if (requestError.status === 401) {
+          clearAuthenticated();
+          navigate("/login");
+        } else {
+          setError(requestError.message);
+        }
+      })
+      .finally(() => {
+        if (active && useAuthStore.getState().accessToken === accessToken) {
+          setLoading(false);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [accessToken, resourceType]);
+
+  function startEditing(row) {
+    setEditing(row);
+    setName(row.name);
+    setWebsite(row.website ?? "");
+    setError("");
+    setSuccess("");
+  }
+
+  function cancelEditing() {
+    setEditing(null);
+    setName("");
+    setWebsite("");
+  }
+
+  async function saveResource(event) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    setSuccess("");
+    const payload = {
+      name,
+      ...(resource.website ? { website: website || null } : {}),
+    };
+    try {
+      if (editing) {
+        await resource.update(accessToken, editing.id, payload);
+      } else {
+        await resource.create(accessToken, payload);
+      }
+      if (useAuthStore.getState().accessToken !== accessToken) return;
+      if (!(await reloadRows())) return;
+      setSuccess(`${resource.singular} ${editing ? "updated" : "created"}.`);
+      cancelEditing();
+    } catch (requestError) {
+      if (useAuthStore.getState().accessToken !== accessToken) return;
+      if (requestError.status === 401) {
+        clearAuthenticated();
+        navigate("/login");
+      } else {
+        setError(requestError.message);
+      }
+    } finally {
+      if (useAuthStore.getState().accessToken === accessToken) {
+        setSaving(false);
+      }
+    }
+  }
+
+  async function removeResource(row) {
+    if (!window.confirm(`Delete ${row.name}?`)) return;
+    setError("");
+    setSuccess("");
+    try {
+      await resource.remove(accessToken, row.id);
+      if (useAuthStore.getState().accessToken !== accessToken) return;
+      if (!(await reloadRows())) return;
+      setSuccess(`${resource.singular} deleted.`);
+      if (editing?.id === row.id) cancelEditing();
+    } catch (requestError) {
+      if (useAuthStore.getState().accessToken !== accessToken) return;
+      if (requestError.status === 401) {
+        clearAuthenticated();
+        navigate("/login");
+      } else {
+        setError(requestError.message);
+      }
+    }
+  }
+
+  async function handleLogout() {
+    try {
+      await logout(accessToken);
+    } catch (requestError) {
+      if (requestError.status === 401) {
+        clearAuthenticated();
+        navigate("/login");
+        return;
+      }
+      setError(requestError.message);
+    }
+    clearAuthenticated();
+    navigate("/login");
+  }
+
+  return (
+    <div className="app-shell">
+      <ApplicationNavigation authenticatedUser={user} onLogout={handleLogout} />
+      <main>
+        <div className="page-heading">
+          <div>
+            <p className="eyebrow">Manage resources</p>
+            <h1>{resource.label}</h1>
+          </div>
+          <button type="button" onClick={cancelEditing}>
+            Add {resource.singular.toLowerCase()}
+          </button>
+        </div>
+        {loading && <p role="status">Loading {resource.label.toLowerCase()}...</p>}
+        {error && <p className="error" role="alert">{error}</p>}
+        {success && <p className="success" role="status">{success}</p>}
+        {(!loading || rows.length > 0) && (
+          <section className="panel">
+            <h2>{editing ? `Edit ${resource.singular.toLowerCase()}` : `Add ${resource.singular.toLowerCase()}`}</h2>
+            <form className="resource-form" onSubmit={saveResource}>
+              <label>
+                Name
+                <input value={name} onChange={(event) => setName(event.target.value)} required />
+              </label>
+              {resource.website && (
+                <label>
+                  Website
+                  <input
+                    type="url"
+                    value={website}
+                    onChange={(event) => setWebsite(event.target.value)}
+                  />
+                </label>
+              )}
+              <div className="form-actions wide-field">
+                <button type="submit" disabled={saving}>
+                  {saving ? "Saving..." : editing ? "Save changes" : `Add ${resource.singular.toLowerCase()}`}
+                </button>
+                {editing && (
+                  <button className="secondary" type="button" onClick={cancelEditing}>
+                    Cancel
+                  </button>
+                )}
+              </div>
+            </form>
+          </section>
+        )}
+        {!loading && !error && rows.length === 0 ? (
+          <p className="empty panel">No {resource.label.toLowerCase()} yet.</p>
+        ) : (
+          <div className="application-list">
+            {rows.map((row) => (
+              <article className="application-card" key={row.id}>
+                <div>
+                  <h2>{row.name}</h2>
+                  {resource.website && row.website && (
+                    <p><a href={row.website} target="_blank" rel="noreferrer">{row.website}</a></p>
+                  )}
+                </div>
+                <div className="card-actions">
+                  <button type="button" onClick={() => startEditing(row)}>Edit</button>
+                  <button className="danger" type="button" onClick={() => removeResource(row)}>Delete</button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </main>
+    </div>
   );
 }
 
@@ -550,34 +789,40 @@ function ApplicationsPage({ applicationId }) {
 
         {applicationId ? (
           currentDetail ? (
-            <section className="panel detail-panel">
-              <button className="link-button" type="button" onClick={() => navigate("/applications")}>
-                Back to applications
-              </button>
-              <h2>{currentDetail.job_title}</h2>
-              <dl>
-                <div><dt>Company</dt><dd>{companyName(currentDetail.company_id)}</dd></div>
-                <div><dt>Status</dt><dd>{statusLabel(currentDetail.status_code)}</dd></div>
-                <div><dt>Applied</dt><dd>{currentDetail.applied_at || "Not recorded"}</dd></div>
-                <div><dt>Job URL</dt><dd>{currentDetail.job_url ? <a href={currentDetail.job_url} target="_blank" rel="noreferrer">Open job</a> : "None"}</dd></div>
-              </dl>
-              {currentDetail.description && <p>{currentDetail.description}</p>}
-              {editing?.id === currentDetail.id ? (
-                <ApplicationForm
-                  application={currentDetail}
-                  companies={companies}
-                  statuses={statuses}
-                  onSave={(payload) => saveApplication(payload)}
-                  onCancel={() => setEditing(null)}
-                  saving={saving}
-                />
-              ) : (
-                <div className="form-actions">
-                  <button type="button" onClick={() => setEditing(currentDetail)}>Edit</button>
-                  <button className="danger" type="button" onClick={() => removeApplication(currentDetail)}>Delete</button>
-                </div>
-              )}
-            </section>
+            <>
+              <section className="panel detail-panel">
+                <button className="link-button" type="button" onClick={() => navigate("/applications")}>
+                  Back to applications
+                </button>
+                <h2>{currentDetail.job_title}</h2>
+                <dl>
+                  <div><dt>Company</dt><dd>{companyName(currentDetail.company_id)}</dd></div>
+                  <div><dt>Status</dt><dd>{statusLabel(currentDetail.status_code)}</dd></div>
+                  <div><dt>Applied</dt><dd>{currentDetail.applied_at || "Not recorded"}</dd></div>
+                  <div><dt>Job URL</dt><dd>{currentDetail.job_url ? <a href={currentDetail.job_url} target="_blank" rel="noreferrer">Open job</a> : "None"}</dd></div>
+                </dl>
+                {currentDetail.description && <p>{currentDetail.description}</p>}
+                {editing?.id === currentDetail.id ? (
+                  <ApplicationForm
+                    application={currentDetail}
+                    companies={companies}
+                    statuses={statuses}
+                    onSave={(payload) => saveApplication(payload)}
+                    onCancel={() => setEditing(null)}
+                    saving={saving}
+                  />
+                ) : (
+                  <div className="form-actions">
+                    <button type="button" onClick={() => setEditing(currentDetail)}>Edit</button>
+                    <button className="danger" type="button" onClick={() => removeApplication(currentDetail)}>Delete</button>
+                  </div>
+                )}
+              </section>
+              <ApplicationRelatedResources
+                applicationId={applicationId}
+                accessToken={accessToken}
+              />
+            </>
           ) : null
         ) : (
           <>
@@ -682,7 +927,9 @@ function App() {
     if (
       (route === "/dashboard" ||
         route === "/applications" ||
-        route.startsWith("/applications/")) &&
+        route.startsWith("/applications/") ||
+        route === "/companies" ||
+        route === "/skills") &&
       !accessToken
     ) {
       navigate("/login");
@@ -696,6 +943,10 @@ function App() {
     if (!accessToken) return <AuthForm mode="login" />;
     const applicationId = route.match(/^\/applications\/([^/]+)$/)?.[1];
     return <ApplicationsPage applicationId={applicationId} />;
+  }
+  if (route === "/companies" || route === "/skills") {
+    if (!accessToken) return <AuthForm mode="login" />;
+    return <ResourceManagementPage key={route} resourceType={route.slice(1)} />;
   }
   if (route === "/register") return <AuthForm mode="register" />;
   return <AuthForm mode="login" />;
