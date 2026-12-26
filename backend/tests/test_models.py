@@ -1,7 +1,7 @@
 from sqlalchemy import ForeignKeyConstraint
 from sqlalchemy.orm import configure_mappers
 
-from app.models import Application, ApplicationSkill, Base
+from app.models import Application, ApplicationSkill, Base, User
 
 
 def test_model_metadata_contains_required_tables() -> None:
@@ -50,3 +50,10 @@ def test_application_skill_pair_is_unique_per_owner() -> None:
         "application_id",
         "skill_id",
     }
+
+
+def test_user_model_includes_optional_password_hash() -> None:
+    password_hash = User.__table__.c.password_hash
+
+    assert password_hash.type.length == 255
+    assert password_hash.nullable
