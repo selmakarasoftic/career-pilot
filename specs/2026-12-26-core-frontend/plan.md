@@ -1,8 +1,9 @@
 # Core Frontend Plan
 
-The Phase 5 specification was approved by the user on 2026-12-26. Implementation has not
-started. Work on `feature/phase-5-core-frontend` and keep changes limited to the approved
-frontend and additive CI scope.
+The Phase 5 specification was approved by the user on 2026-12-26. Task Groups 1–5 were
+implemented and validated on `feature/phase-5-core-frontend`, then merged in PR #11.
+Both GitHub Actions jobs passed. Changes remained within the approved frontend and
+additive CI scope.
 
 ## 1. Extend the API service and authenticated application shell
 

@@ -179,7 +179,7 @@ fails the check when setup or tests fail.
 
 ## Phase 5: Core Frontend
 
-**Status: Specification approved; implementation not started.**
+**Status: Completed — validated and merged in PR #11. Both GitHub Actions jobs passed.**
 
 **Objective:** Deliver the responsive React MVP and integrate it with the API.
 
