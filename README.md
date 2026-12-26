@@ -164,7 +164,8 @@ Password: <out-of-band password>
 
 3. Configure a local Gmail OAuth2 credential in n8n. Never export or commit OAuth
    credentials or access tokens.
-4. Keep the Schedule Trigger active for the configured daily run.
+4. Keep the Schedule Trigger active for the configured 08:00 Europe/Sarajevo daily run.
+   n8n must remain running for scheduled executions to occur.
 5. The PostgreSQL node queries only `public.upcoming_interview_reminders` and selects
    interviews scheduled more than now and no later than 24 hours ahead.
 6. The Gmail node sends to `{{ $json.recipient_email }}`. It does not use a hardcoded
@@ -174,6 +175,10 @@ The workflow was successfully executed manually in the local n8n browser UI.
 All three nodes completed successfully, and a controlled email delivery test
 received the reminder. The committed JSON contains credential references only,
 not live database or email credentials.
+
+During Phase 9 deployment, validate the workflow against the deployed database and
+configure the production PostgreSQL and Gmail credentials there. The local setup does
+not establish availability or connectivity for a deployed database.
 
 Copy the frontend environment example:
 

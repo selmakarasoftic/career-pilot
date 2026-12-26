@@ -60,6 +60,21 @@ Set-Location backend
 
 Add new backend tests only if implementation identifies an actual coverage gap.
 
+## Completed Results
+
+- Task Group 1: 10 focused reminder and migrated-schema tests passed.
+- Task Group 3: 3 existing `test_n8n_reminder_access.py` tests passed.
+- Final backend suite: 82 tests passed, with 5 existing dependency or framework warnings.
+- No new backend tests were added because the existing reminder integration tests
+  covered the read-only role and view behavior.
+- The workflow was executed successfully in the local n8n browser UI.
+- All three workflow nodes completed successfully.
+- A controlled email delivery test received the reminder.
+- The exported workflow uses `recipient_email` and contains credential references only,
+  not live database or email credentials.
+- Scope and secret review found no direct-table SQL, write operations, live credentials,
+  or out-of-scope implementation changes.
+
 ## Migration Validation
 
 Reuse the existing migration and reminder-view validation results. No schema change is
