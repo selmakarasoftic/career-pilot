@@ -3,7 +3,7 @@
 ## Phase and Approval Status
 
 - Phase: 2 — Database Schema
-- Specification status: Draft; implementation is not approved to begin.
+- Specification status: Approved; implementation approved.
 - Approved branch: `feature/phase-2-database-schema`
 - Pull request creation, pushing, and merging are performed manually by the user.
 
