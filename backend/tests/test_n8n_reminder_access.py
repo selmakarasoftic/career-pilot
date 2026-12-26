@@ -8,7 +8,7 @@ from sqlalchemy.exc import DBAPIError
 from app.config import settings
 from app.models import Application, Company, Interview, User
 from app.n8n_reminder_access import (
-    REMINDER_ROLE,
+    TEST_REMINDER_ROLE,
     provision_reminder_role,
 )
 
@@ -28,17 +28,28 @@ def reminder_engine():
 @pytest.fixture(scope="module")
 def reminder_role(reminder_engine):
     with reminder_engine.begin() as connection:
-        provision_reminder_role(connection, "test-only-placeholder")
+        provision_reminder_role(
+            connection,
+            "test-only-placeholder",
+            role_name=TEST_REMINDER_ROLE,
+        )
 
-    yield REMINDER_ROLE
+    yield TEST_REMINDER_ROLE
 
     with reminder_engine.begin() as connection:
         connection.exec_driver_sql(
-            f'DROP OWNED BY "{REMINDER_ROLE}"'
+            f'DROP OWNED BY "{TEST_REMINDER_ROLE}"'
         )
         connection.exec_driver_sql(
-            f'DROP ROLE IF EXISTS "{REMINDER_ROLE}"'
+            f'DROP ROLE IF EXISTS "{TEST_REMINDER_ROLE}"'
         )
+
+
+def assert_permission_denied(connection, statement: str) -> None:
+    with pytest.raises(DBAPIError) as error:
+        with connection.begin_nested():
+            connection.execute(text(statement))
+    assert getattr(error.value.orig, "sqlstate", None) == "42501"
 
 
 def test_reminder_role_permissions(reminder_engine, reminder_role):
@@ -49,31 +60,54 @@ def test_reminder_role_permissions(reminder_engine, reminder_role):
             connection.execute(
                 text("SELECT * FROM upcoming_interview_reminders LIMIT 0")
             )
-
-            with pytest.raises(DBAPIError):
-                connection.execute(text("SELECT * FROM users"))
-
-            with pytest.raises(DBAPIError):
-                connection.execute(
-                    text(
-                        "INSERT INTO users (email) "
-                        "VALUES ('unauthorized@example.test')"
-                    )
+            assert connection.scalar(
+                text(
+                    "SELECT has_table_privilege("
+                    "current_user, 'public.upcoming_interview_reminders', 'SELECT')"
                 )
-
-            with pytest.raises(DBAPIError):
-                connection.execute(text("UPDATE users SET email = email"))
-
-            with pytest.raises(DBAPIError):
-                connection.execute(text("DELETE FROM users"))
-
-            with pytest.raises(DBAPIError):
-                connection.execute(
-                    text("CREATE TABLE public.unauthorized_role_change (id integer)")
+            )
+            assert not connection.scalar(
+                text(
+                    "SELECT has_table_privilege(current_user, 'public.users', 'SELECT')"
                 )
+            )
+            assert connection.scalar(
+                text(
+                    "SELECT has_database_privilege("
+                    "current_user, current_database(), 'CONNECT')"
+                )
+            )
+            assert connection.scalar(
+                text("SELECT has_schema_privilege(current_user, 'public', 'USAGE')")
+            )
+            assert not connection.scalar(
+                text("SELECT has_schema_privilege(current_user, 'public', 'CREATE')")
+            )
 
-            with pytest.raises(DBAPIError):
-                connection.execute(text("CREATE ROLE unauthorized_role"))
+            assert_permission_denied(connection, "SELECT * FROM users")
+            assert_permission_denied(
+                connection,
+                "INSERT INTO users (email) "
+                "VALUES ('unauthorized@example.test')",
+            )
+            assert_permission_denied(
+                connection,
+                "UPDATE users SET email = email",
+            )
+            assert_permission_denied(connection, "DELETE FROM users")
+            assert_permission_denied(
+                connection,
+                "CREATE TABLE public.unauthorized_role_change (id integer)",
+            )
+            assert_permission_denied(
+                connection,
+                "CREATE ROLE unauthorized_role",
+            )
+
+            connection.exec_driver_sql("RESET ROLE")
+            assert connection.execute(
+                text("SELECT EXISTS (SELECT 1 FROM users)")
+            ).scalar() is not None
         finally:
             transaction.rollback()
 

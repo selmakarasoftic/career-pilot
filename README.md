@@ -113,7 +113,7 @@ by supplying its password out-of-band through the process environment:
 
 ```powershell
 $env:N8N_REMINDER_ROLE_PASSWORD = "<out-of-band placeholder>"
-.\.venv\Scripts\python.exe scripts/provision_n8n_reminder_role.py
+.\.venv\Scripts\python.exe scripts/provision_n8n_reminder_role.py --target test
 Remove-Item Env:N8N_REMINDER_ROLE_PASSWORD
 ```
 

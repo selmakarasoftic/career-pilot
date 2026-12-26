@@ -1,9 +1,19 @@
+import re
+
 from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
 
 REMINDER_ROLE = "careerpilot_n8n_reminder"
+TEST_REMINDER_ROLE = "careerpilot_n8n_reminder_test"
 REMINDER_VIEW = "upcoming_interview_reminders"
+IDENTIFIER_PATTERN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+
+def quote_identifier(identifier: str) -> str:
+    if not IDENTIFIER_PATTERN.fullmatch(identifier):
+        raise RuntimeError("SQL identifier contains unsupported characters")
+    return f'"{identifier}"'
 
 
 def provision_reminder_role(
@@ -11,11 +21,68 @@ def provision_reminder_role(
     password: str,
     role_name: str = REMINDER_ROLE,
 ) -> None:
+    role_identifier = quote_identifier(role_name)
     database_name = connection.scalar(text("SELECT current_database()"))
-    if database_name != "careerpilot_test":
+    if database_name not in {"careerpilot", "careerpilot_test"}:
         raise RuntimeError(
-            "n8n reminder role provisioning requires careerpilot_test"
+            "n8n reminder role provisioning requires careerpilot or careerpilot_test"
         )
+
+    view_exists = connection.scalar(
+        text(
+            """
+            SELECT EXISTS (
+                SELECT 1 FROM pg_views
+                WHERE schemaname = 'public' AND viewname = :view_name
+            )
+            """
+        ),
+        {"view_name": REMINDER_VIEW},
+    )
+    if not view_exists:
+        raise RuntimeError(f"Reminder view public.{REMINDER_VIEW} does not exist")
+
+    public_relation_privileges = connection.execute(
+        text(
+            """
+            SELECT c.relname
+            FROM pg_class AS c
+            JOIN pg_namespace AS n ON n.oid = c.relnamespace
+            JOIN LATERAL aclexplode(COALESCE(c.relacl, acldefault(c.relkind, c.relowner)))
+                AS acl ON acl.grantee = 0
+            WHERE n.nspname = 'public'
+              AND c.relkind IN ('r', 'p', 'v', 'm', 'S')
+              AND acl.privilege_type IN (
+                  'SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE',
+                  'REFERENCES', 'TRIGGER'
+              )
+            GROUP BY c.relname
+            """
+        )
+    ).scalars()
+    public_relations = list(public_relation_privileges)
+    if public_relations:
+        raise RuntimeError(
+            "PUBLIC has privileges on relations: "
+            + ", ".join(sorted(public_relations))
+        )
+
+    public_schema_create = connection.scalar(
+        text(
+            """
+            SELECT EXISTS (
+                SELECT 1
+                FROM pg_namespace AS n
+                JOIN LATERAL aclexplode(COALESCE(n.nspacl, acldefault('n', n.nspowner)))
+                    AS acl ON acl.grantee = 0
+                WHERE n.nspname = 'public'
+                  AND acl.privilege_type = 'CREATE'
+            )
+            """
+        )
+    )
+    if public_schema_create:
+        raise RuntimeError("PUBLIC has CREATE privilege on the public schema")
 
     role_exists = connection.scalar(
         text("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = :role_name)"),
@@ -30,7 +97,7 @@ def provision_reminder_role(
     if role_exists:
         connection.exec_driver_sql(
             f"""
-            ALTER ROLE "{role_name}"
+            ALTER ROLE {role_identifier}
             LOGIN
             NOSUPERUSER
             NOCREATEDB
@@ -44,7 +111,7 @@ def provision_reminder_role(
     else:
         connection.exec_driver_sql(
             f"""
-            CREATE ROLE "{role_name}"
+            CREATE ROLE {role_identifier}
             LOGIN
             NOSUPERUSER
             NOCREATEDB
@@ -71,68 +138,32 @@ def provision_reminder_role(
 
     for parent_name in membership_names:
         connection.exec_driver_sql(
-            f'REVOKE "{parent_name}" FROM "{role_name}"'
+            f"REVOKE {quote_identifier(str(parent_name))} FROM {role_identifier}"
         )
 
     connection.exec_driver_sql(
-        f'REVOKE ALL ON DATABASE "{database_name}" FROM "{role_name}"'
+        f"REVOKE ALL ON DATABASE {quote_identifier(database_name)} "
+        f"FROM {role_identifier}"
     )
     connection.exec_driver_sql(
-        f'GRANT CONNECT ON DATABASE "{database_name}" TO "{role_name}"'
-    )
-
-    connection.exec_driver_sql(
-        f'REVOKE ALL ON SCHEMA public FROM "{role_name}"'
-    )
-    connection.exec_driver_sql(
-        f'REVOKE ALL ON SCHEMA public FROM PUBLIC'
-    )
-    connection.exec_driver_sql(
-        f'GRANT USAGE ON SCHEMA public TO "{role_name}"'
+        f"GRANT CONNECT ON DATABASE {quote_identifier(database_name)} "
+        f"TO {role_identifier}"
     )
 
     connection.exec_driver_sql(
-        f'REVOKE ALL ON ALL TABLES IN SCHEMA public FROM "{role_name}"'
+        f'REVOKE CREATE ON SCHEMA public FROM {role_identifier}'
     )
     connection.exec_driver_sql(
-        'REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC'
+        f'GRANT USAGE ON SCHEMA public TO {role_identifier}'
+    )
+
+    connection.exec_driver_sql(
+        f'REVOKE ALL ON ALL TABLES IN SCHEMA public FROM {role_identifier}'
     )
     connection.exec_driver_sql(
-        f'REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM "{role_name}"'
+        f'REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM {role_identifier}'
     )
     connection.exec_driver_sql(
-        'REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM PUBLIC'
-    )
-    connection.exec_driver_sql(
-        f'REVOKE ALL ON ALL FUNCTIONS IN SCHEMA public FROM "{role_name}"'
-    )
-    connection.exec_driver_sql(
-        'REVOKE ALL ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC'
-    )
-    connection.exec_driver_sql(
-        f'ALTER DEFAULT PRIVILEGES IN SCHEMA public '
-        f'REVOKE ALL ON TABLES FROM "{role_name}"'
-    )
-    connection.exec_driver_sql(
-        'ALTER DEFAULT PRIVILEGES IN SCHEMA public '
-        'REVOKE ALL ON TABLES FROM PUBLIC'
-    )
-    connection.exec_driver_sql(
-        f'ALTER DEFAULT PRIVILEGES IN SCHEMA public '
-        f'REVOKE ALL ON SEQUENCES FROM "{role_name}"'
-    )
-    connection.exec_driver_sql(
-        'ALTER DEFAULT PRIVILEGES IN SCHEMA public '
-        'REVOKE ALL ON SEQUENCES FROM PUBLIC'
-    )
-    connection.exec_driver_sql(
-        f'ALTER DEFAULT PRIVILEGES IN SCHEMA public '
-        f'REVOKE ALL ON FUNCTIONS FROM "{role_name}"'
-    )
-    connection.exec_driver_sql(
-        'ALTER DEFAULT PRIVILEGES IN SCHEMA public '
-        'REVOKE ALL ON FUNCTIONS FROM PUBLIC'
-    )
-    connection.exec_driver_sql(
-        f'GRANT SELECT ON TABLE "{REMINDER_VIEW}" TO "{role_name}"'
+        f"GRANT SELECT ON TABLE public.{quote_identifier(REMINDER_VIEW)} "
+        f"TO {role_identifier}"
     )
