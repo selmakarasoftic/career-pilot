@@ -1,7 +1,7 @@
 # Core Frontend Validation
 
-**Status: Specification approved by the user on 2026-12-26; implementation and validation
-not started.**
+**Status: Specification approved by the user on 2026-12-26. Task Group 4 validation passed
+on 2026-12-26; Phase 5 remains incomplete.**
 
 ## Automated Checks
 
@@ -33,9 +33,27 @@ not started.**
 - Confirm content remains readable and controls remain reachable without horizontal
   overflow.
 
+## Task Group 4 Validation Record — 2026-12-26
+
+### Automated
+
+- `frontend`: `npm ci` — passed.
+- `frontend`: `npm run build` — passed after the visual polish.
+- `backend`: `.\.venv\Scripts\python.exe -m pytest` — 82 passed, 5 deprecation warnings.
+- `git diff --check` — passed.
+- CI review: the existing backend job is unchanged. The frontend build job is pending
+  Task Group 5 and was not started as part of Task Group 4.
+
+### Manual
+
+The user confirmed the browser validation passed, including authentication and session
+handling, dashboard data, CRUD and filtering workflows, application-related resources,
+visible errors and empty states, and responsive review at 320 CSS pixels and desktop.
+
 ## Completion
 
 Phase 5 validation succeeds when the existing backend suite and frontend build pass, the
 pull-request workflow runs both checks without changing the backend job, and the
 functional and responsive acceptance checks pass. The roadmap phase remains incomplete
-until the user confirms the pull request has been merged.
+until the frontend CI check succeeds and the user confirms the pull request has been
+merged.

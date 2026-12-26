@@ -5,9 +5,17 @@
 }
 
 :root {
+  --navy: #102a56;
+  --navy-dark: #0b1f3a;
+  --blue: #2563eb;
+  --blue-soft: #eff6ff;
+  --ink: #172b4d;
+  --muted: #64748b;
+  --border: #d8e1ed;
+  --surface: #ffffff;
   font-family: system-ui, sans-serif;
-  color: #1f2937;
-  background: #f8fafc;
+  color: var(--ink);
+  background: #f3f6fb;
 }
 
 body {
@@ -40,6 +48,7 @@ select,
 textarea {
   font: inherit;
   padding: 0.65rem 0.75rem;
+  border-radius: 0.6rem;
 }
 
 input,
@@ -47,6 +56,41 @@ select,
 textarea {
   width: 100%;
   min-width: 0;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid #cbd5e1;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+button {
+  min-height: 2.5rem;
+  border: 1px solid var(--navy);
+  background: var(--navy);
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--navy-dark);
+  background: var(--navy-dark);
+  box-shadow: 0 2px 8px rgb(15 23 42 / 12%);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 
 .app-shell {
@@ -59,8 +103,9 @@ textarea {
   align-items: center;
   gap: 1rem;
   padding: 0.75rem 1rem;
-  background: #ffffff;
-  border-bottom: 1px solid #e2e8f0;
+  background: var(--navy);
+  color: #e2e8f0;
+  border-bottom: 1px solid #1e3a5f;
 }
 
 .topbar nav,
@@ -91,13 +136,48 @@ textarea {
 .link-button {
   border: 0;
   background: transparent;
-  color: #1d4ed8;
+  color: #dbeafe;
   cursor: pointer;
 }
 
 .brand {
   font-weight: 800;
-  color: #1f2937;
+  color: #ffffff;
+}
+
+.topbar nav button:hover:not(:disabled) {
+  background: #1e3a5f;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.brand:hover:not(:disabled) {
+  background: rgb(255 255 255 / 10%);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.link-button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--navy);
+  text-decoration: underline;
+  box-shadow: none;
+}
+
+.link-button {
+  color: var(--blue);
+}
+
+.topbar .account button {
+  border-color: #dbeafe;
+  background: #dbeafe;
+  color: var(--navy);
+}
+
+.topbar .account button:hover:not(:disabled) {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: var(--navy-dark);
 }
 
 .page-heading {
@@ -116,7 +196,7 @@ textarea {
 
 .eyebrow {
   margin: 0 0 0.25rem;
-  color: #64748b;
+  color: var(--muted);
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -133,9 +213,10 @@ textarea {
 .stat-card,
 .panel,
 .application-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.85rem;
+  box-shadow: 0 5px 18px rgb(15 23 42 / 5%);
 }
 
 .stat-card {
@@ -149,7 +230,7 @@ textarea {
 }
 
 .panel {
-  padding: 1rem;
+  padding: 1.15rem;
 }
 
 .dashboard-columns {
@@ -169,7 +250,7 @@ textarea {
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.75rem 0;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--border);
 }
 
 .summary-list li:last-child {
@@ -182,7 +263,7 @@ textarea {
 }
 
 .summary-list small {
-  color: #64748b;
+  color: var(--muted);
   margin-top: 0.2rem;
 }
 
@@ -257,7 +338,7 @@ textarea {
 }
 
 .detail-panel dt {
-  color: #64748b;
+  color: var(--muted);
   font-size: 0.75rem;
   text-transform: uppercase;
 }
@@ -279,13 +360,28 @@ textarea {
 }
 
 .danger {
-  color: #b91c1c;
+  border-color: #fecdd3;
+  background: #fff1f2;
+  color: #be123c;
+}
+
+.danger:hover:not(:disabled) {
+  border-color: #fda4af;
+  background: #ffe4e6;
+  color: #9f1239;
+  box-shadow: none;
 }
 
 .secondary {
-  background: #ffffff;
-  color: #334155;
+  background: var(--surface);
+  color: var(--navy);
   border: 1px solid #cbd5e1;
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--blue-soft);
+  color: var(--navy-dark);
+  box-shadow: none;
 }
 
 .form-actions > label {
