@@ -1,0 +1,107 @@
+{
+  "name": "CareerPilot Interview Reminders",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT *\nFROM public.upcoming_interview_reminders\nWHERE scheduled_at > NOW()\n  AND scheduled_at <= NOW() + INTERVAL '24 hours';",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        224,
+        0
+      ],
+      "id": "44d3ebb1-6927-4200-9fc5-3c8b0f46c73a",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "postgres": {
+          "id": "An9NcKB6esUoDRAm",
+          "name": "CareerPilot PostgreSQL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.recipient_email }}",
+        "subject": "=Interview Reminder - {{ $json.job_title }}",
+        "emailType": "text",
+        "message": "=Hello,\n\nThis is a reminder that you have an upcoming interview.\n\nPosition: {{ $json.job_title }}\nCompany: {{ $json.company_name }}\nDate and time: {{ DateTime.fromISO($json.scheduled_at).setZone('Europe/Sarajevo').toFormat('dd.MM.yyyy HH:mm') }}\nLocation: {{ $json.location || 'Not specified' }}\nMeeting link: {{ $json.meeting_url || 'Not provided' }}\n\nGood luck with your interview!\n\nCareerPilot",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "94e48de0-a95f-486d-bc4e-0ed1c0b6d1f2",
+      "name": "Send a message",
+      "webhookId": "24329a74-5553-4da8-a3b8-161690109956",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "wYJDnBkUlNxf5zKH",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        32,
+        0
+      ],
+      "id": "8ab1b95b-b2fc-44e0-b2f6-61272ae06bda",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "21221176-bcaa-4dc9-93e4-b5ee89ce9a52",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f08440a6da7df0ac691bba1a24630d47d8826040bf085a4d3b8f40e58788a75b"
+  },
+  "nodeGroups": [],
+  "id": "ZOo5zqG83h8s7rjD",
+  "tags": []
+}
