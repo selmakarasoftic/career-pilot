@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { useResourceStore } from "./useResourceStore.js";
 
 const ACCESS_TOKEN_KEY = "careerpilot.accessToken";
 const USER_KEY = "careerpilot.user";
@@ -17,11 +18,13 @@ export const useAuthStore = create((set) => ({
   user: readStoredJson(USER_KEY),
   setAuthenticated: (auth) => {
     const user = { id: auth.id, email: auth.email };
+    useResourceStore.getState().clearResources();
     localStorage.setItem(ACCESS_TOKEN_KEY, auth.access_token);
     localStorage.setItem(USER_KEY, JSON.stringify(user));
     set({ accessToken: auth.access_token, user });
   },
   clearAuthenticated: () => {
+    useResourceStore.getState().clearResources();
     localStorage.removeItem(ACCESS_TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
     set({ accessToken: null, user: null });
