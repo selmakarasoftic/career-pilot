@@ -102,6 +102,8 @@ tests pass, and the schema meets the table and relationship requirements.
 
 ## Phase 3: Authentication
 
+**Status: Completed — validated and merged in PR #6.**
+
 **Objective:** Add registration, login, logout, and authenticated access.
 
 **Scope:**
@@ -117,6 +119,7 @@ tests pass, and the schema meets the table and relationship requirements.
 - Backend tests must cover registration, login, logout, password hashing, protected
   endpoints, and cross-user access denial.
 - Tests must run in CI on the pull request.
+- Successful validation completed and the phase was merged in PR #6.
 
 **Done when:** Users can register, log in, and log out securely; protected resources reject
 unauthorized access; and automated tests verify data isolation.
