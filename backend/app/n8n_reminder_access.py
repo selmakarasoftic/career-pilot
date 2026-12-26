@@ -48,7 +48,15 @@ def provision_reminder_role(
             SELECT c.relname
             FROM pg_class AS c
             JOIN pg_namespace AS n ON n.oid = c.relnamespace
-            JOIN LATERAL aclexplode(COALESCE(c.relacl, acldefault(c.relkind, c.relowner)))
+            JOIN LATERAL aclexplode(
+                COALESCE(
+                    c.relacl,
+                    acldefault(
+                        CASE WHEN c.relkind = 'S' THEN 's' ELSE 'r' END::"char",
+                        c.relowner
+                    )
+                )
+            )
                 AS acl ON acl.grantee = 0
             WHERE n.nspname = 'public'
               AND c.relkind IN ('r', 'p', 'v', 'm', 'S')

@@ -112,6 +112,44 @@ def test_reminder_role_permissions(reminder_engine, reminder_role):
             transaction.rollback()
 
 
+def test_provision_handles_all_supported_relation_types(reminder_engine, reminder_role):
+    with reminder_engine.begin() as connection:
+        transaction = connection.begin_nested()
+        suffix = uuid4().hex
+        table_name = f"acl_test_table_{suffix}"
+        view_name = f"acl_test_view_{suffix}"
+        materialized_view_name = f"acl_test_matview_{suffix}"
+        partitioned_table_name = f"acl_test_partitioned_{suffix}"
+        sequence_name = f"acl_test_sequence_{suffix}"
+        try:
+            connection.exec_driver_sql(
+                f"CREATE TABLE public.{table_name} (id integer)"
+            )
+            connection.exec_driver_sql(
+                f"CREATE VIEW public.{view_name} AS SELECT id FROM public.{table_name}"
+            )
+            connection.exec_driver_sql(
+                "CREATE MATERIALIZED VIEW "
+                f"public.{materialized_view_name} AS "
+                f"SELECT id FROM public.{table_name}"
+            )
+            connection.exec_driver_sql(
+                f"CREATE TABLE public.{partitioned_table_name} "
+                "(id integer) PARTITION BY RANGE (id)"
+            )
+            connection.exec_driver_sql(
+                f"CREATE SEQUENCE public.{sequence_name}"
+            )
+
+            provision_reminder_role(
+                connection,
+                "test-only-placeholder",
+                role_name=reminder_role,
+            )
+        finally:
+            transaction.rollback()
+
+
 def test_reminder_view_filters_and_scope(reminder_engine, reminder_role):
     with reminder_engine.begin() as connection:
         transaction = connection.begin_nested()
