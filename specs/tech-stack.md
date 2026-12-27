@@ -15,6 +15,7 @@
 - ORM: SQLAlchemy
 - Validation and schemas: Pydantic
 - Testing: Pytest
+- MCP: Official Python MCP SDK
 - API prefix: `/api`
 - Resource routes use plural names, for example `/api/applications` and `/api/companies`.
 - Use standard HTTP methods: `GET`, `POST`, `PUT`, and `DELETE`.

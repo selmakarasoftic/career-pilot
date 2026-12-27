@@ -103,6 +103,61 @@ Set-Location backend
 Set-Location ..
 ```
 
+## CareerPilot MCP Server
+
+The Phase 7 MCP server exposes exactly these tools:
+
+- `list_applications` - lists applications owned by the authenticated CareerPilot user,
+  with optional `company_id` and `status_code` filters.
+- `get_upcoming_interviews` - lists the authenticated user's scheduled interviews
+  in the next seven days.
+- `create_application` - creates an application for the authenticated user using the
+  existing application validation rules.
+
+The MCP server uses stdio transport. It reads a CareerPilot JWT from
+`CAREERPILOT_MCP_ACCESS_TOKEN`; the token is never passed as a tool argument.
+The MCP process validates the token and resolves the user for every tool call.
+
+From the repository root, open a PowerShell window and set the token only in that
+process environment:
+
+```powershell
+$env:CAREERPILOT_MCP_ACCESS_TOKEN = "<fresh-CareerPilot-login-token>"
+Set-Location backend
+cmd.exe /c "copilot mcp add careerpilot -- .\.venv\Scripts\python.exe -m app.mcp_server"
+copilot mcp list
+```
+
+The `cmd.exe /c` form is the working Windows registration command for this repository.
+Direct PowerShell registration can fail because of MCP argument parsing.
+
+Do not place the real token in this README, `.env.example`, source files, MCP config
+files committed to the repository, or shell history when avoidable.
+
+Keep the same PowerShell session open, verify the server with
+`copilot mcp get careerpilot`, and start Copilot CLI from `backend/`:
+
+```powershell
+copilot
+```
+
+Demonstrate the tools with prompts such as:
+
+```text
+Use CareerPilot MCP to list all of my applications.
+Use CareerPilot MCP to show my scheduled interviews in the next seven days.
+Use CareerPilot MCP to create an application for my owned company ID <company-id>,
+with job title "MCP Validation Role".
+```
+
+Use controlled test data. Verify that a created application appears in CareerPilot
+and belongs to the token-authenticated user. Remove the token from the process
+environment when the demonstration is complete:
+
+```powershell
+Remove-Item Env:CAREERPILOT_MCP_ACCESS_TOKEN
+```
+
 ## Frontend Setup
 
 ## Database Schema Commands
