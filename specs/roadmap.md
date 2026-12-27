@@ -235,6 +235,8 @@ full backend suite passed locally (82 backend tests passed). Both `backend-tests
 
 ## Phase 7: MCP Server
 
+**Status: Completed — validated and merged in PR #15.**
+
 **Objective:** Expose selected CareerPilot operations through MCP.
 
 **Scope:**
@@ -252,6 +254,13 @@ full backend suite passed locally (82 backend tests passed). Both `backend-tests
 
 **Done when:** Three tools work from an agent, at least one mutates application data safely,
 and MCP connection instructions are documented.
+
+**Completion record:** The Phase 7 MCP server was validated and merged in PR #15.
+Both `backend-tests` and `frontend-build` GitHub Actions checks passed. The full backend
+suite passed 92 tests, and 10 focused MCP tests passed. The official Python MCP SDK
+in-memory client test successfully verified tool discovery and invocation. The
+`list_applications`, `get_upcoming_interviews`, and `create_application` tools were
+demonstrated successfully through Copilot CLI.
 
 **Dependencies:** Stable core API and course-material requirements.
 
