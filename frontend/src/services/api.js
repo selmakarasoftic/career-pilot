@@ -236,6 +236,13 @@ export function listNotes(accessToken) {
   return authorizedRequest(accessToken, "/api/notes");
 }
 
+export function askRag(accessToken, question) {
+  return authorizedRequest(accessToken, "/api/rag/ask", {
+    method: "POST",
+    body: JSON.stringify({ question }),
+  });
+}
+
 export function getNote(accessToken, noteId) {
   return authorizedRequest(accessToken, `/api/notes/${noteId}`);
 }

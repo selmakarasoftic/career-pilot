@@ -103,6 +103,44 @@ Set-Location backend
 Set-Location ..
 ```
 
+## RAG Ask Feature
+
+The authenticated **Ask** page answers questions using the current user's job application
+descriptions and personal notes. It searches `applications.description` and
+`personal_notes.content` with PostgreSQL full-text search and returns up to five ranked
+source excerpts with each answer. No vector extension, separate vector store, or RAG
+tables are used.
+
+Configure the Groq provider in the local `backend/.env` file:
+
+```text
+GROQ_API_KEY=<your-groq-api-key>
+GROQ_MODEL=openai/gpt-oss-20b
+```
+
+`GROQ_MODEL` is configurable. Keep the API key on the backend only; it is never sent to
+the browser, committed, or included in logs. The checked-in `backend/.env.example`
+contains placeholders only.
+
+**Data sent to Groq:** for a question with matching sources, the backend sends the
+question and retrieved excerpts, along with source type and record/application
+identifiers and the application title, to Groq for answer generation. It does not send
+the full database or unrelated records. A question with no matching sources does not
+call Groq. Job descriptions describe employer requirements, not confirmed candidate
+experience; personal notes may be unverified. Avoid asking about sensitive notes unless
+you intend their matching excerpts to be sent to Groq.
+
+The endpoint is `POST /api/rag/ask` and requires the usual CareerPilot bearer token. The
+frontend uses this endpoint through `frontend/src/services/api.js`. Answers and source
+excerpts are displayed as text. Provider configuration errors return HTTP `503`, and
+Groq failures return HTTP `502`; the page displays these as errors.
+
+Run the focused retrieval and ask API tests from `backend/`:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_rag_retrieval.py tests/test_rag_api.py
+```
+
 ## CareerPilot MCP Server
 
 The Phase 7 MCP server exposes exactly these tools:

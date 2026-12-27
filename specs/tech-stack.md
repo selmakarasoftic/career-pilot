@@ -16,6 +16,7 @@
 - Validation and schemas: Pydantic
 - Testing: Pytest
 - MCP: Official Python MCP SDK
+- RAG answer generation: Groq Python SDK
 - API prefix: `/api`
 - Resource routes use plural names, for example `/api/applications` and `/api/companies`.
 - Use standard HTTP methods: `GET`, `POST`, `PUT`, and `DELETE`.
@@ -124,9 +125,9 @@ Keep boundaries clear:
 
 ## Local Deployment
 
-The application initially runs locally with FastAPI, React/Vite, and PostgreSQL. Provider
-selection and cloud hosting are provider-neutral decisions to be made during the later
-course deployment phase.
+The application initially runs locally with FastAPI, React/Vite, and PostgreSQL. Cloud
+hosting provider and infrastructure selection remain provider-neutral decisions for the
+later course deployment phase.
 
 The constitution accounts for future deployment, Terraform infrastructure configuration,
 and CI/CD. Terraform must define the deployed infrastructure when the deployment phase
@@ -146,11 +147,14 @@ phases are explicitly approved:
   to the repository.
 - MCP: at least three working MCP tools, including at least one write tool, demonstrated
   from an agent.
-- RAG: an ask feature that uses application data or documents, with source information
-  displayed to the user.
+- RAG: PostgreSQL full-text retrieval over user-owned job descriptions and personal notes,
+  with Groq answer generation and source information displayed to the user. Configure the
+  provider key through `GROQ_API_KEY`; configure the model through `GROQ_MODEL`, defaulting
+  to `openai/gpt-oss-20b`.
 
 Detailed integration, model, provider, and hosting decisions must not be made before the
-corresponding course material and implementation specifications are approved.
+corresponding course material and implementation specifications are approved. The Phase 8
+Groq and model choices are approved in `specs/2026-12-27-rag/requirements.md`.
 
 ## Security Rules
 
