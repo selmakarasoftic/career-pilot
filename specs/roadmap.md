@@ -266,22 +266,37 @@ demonstrated successfully through Copilot CLI.
 
 ## Phase 8: RAG
 
+**Status: Specification approved on `feature/phase8-rag`; implementation not started.**
+
 **Objective:** Add a user-scoped RAG ask feature.
 
 **Scope:**
 
-- Answer questions using application data or approved documents.
-- Display source information with answers.
-- Preserve user isolation across ingestion and retrieval.
+- Answer questions using only the signed-in user's job descriptions
+  (`applications.description`) and personal notes (`personal_notes.content`).
+- Use PostgreSQL built-in full-text search against existing records; do not add pgvector,
+  vector storage, RAG-only tables, or a separate ingestion pipeline.
+- Provide an authenticated `POST /api/rag/ask` endpoint and display source-backed answers
+  in the React application.
+- Defer model/provider selection until the user confirms the course requirements.
+- Preserve user isolation during retrieval and answer generation.
 - Document setup using placeholder environment values only.
+
+The draft feature specification is in `specs/2026-12-27-rag/`. Its small implementation
+groups are: (1) full-text source retrieval, (2) authenticated ask endpoint and grounded
+answers, (3) React ask and source display, and (4) documentation and phase validation.
 
 **Testing and validation:**
 
-- Add backend tests for retrieval behavior, source output, and cross-user isolation.
+- Add PostgreSQL-backed tests for retrieval, source output, request validation, and
+  cross-user isolation.
+- Test no-source and answer-generation failure behavior.
+- Validate the frontend loading/error/source states and run its existing build check.
 - Tests must run in CI on the pull request.
 
 **Done when:** Approved questions return source-backed answers, unauthorized data cannot
-be retrieved, and setup is documented.
+be retrieved, the frontend displays source information, setup is documented, and required
+tests pass.
 
 **Dependencies:** Stable core API and course-material requirements.
 
