@@ -32,6 +32,11 @@ Verify:
 - Retrieval and answer-generation failures are visible errors, not empty successful
   responses.
 - Request input cannot select or override a user ID.
+- Missing `GROQ_API_KEY` returns a clear configuration error without making a provider call.
+- Groq API failures and empty provider responses return explicit errors without exposing
+  credentials or raw provider details.
+- Automated tests use a mocked Groq client and make no live provider requests.
+- `GROQ_MODEL` is configurable and defaults to `openai/gpt-oss-20b`.
 
 ## Frontend
 
@@ -69,11 +74,11 @@ Verify:
 
 ## Commands
 
-From `backend/`, run the focused RAG tests and full suite using the existing project
+From `backend/`, run the focused RAG retrieval and API tests using the existing project
 environment:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest tests/test_rag.py
+.\.venv\Scripts\python.exe -m pytest tests/test_rag_retrieval.py tests/test_rag_api.py
 .\.venv\Scripts\python.exe -m pytest
 ```
 

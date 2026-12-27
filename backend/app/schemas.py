@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class CompanyCreate(BaseModel):
@@ -151,6 +151,30 @@ class PersonalNoteResponse(BaseModel):
     id: int
     application_id: int
     content: str
+
+
+class RagAskRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=2000)
+
+    @field_validator("question")
+    @classmethod
+    def require_non_whitespace_question(cls, question: str) -> str:
+        if not question.strip():
+            raise ValueError("Question must contain non-whitespace text")
+        return question.strip()
+
+
+class RagSourceResponse(BaseModel):
+    source_type: Literal["job_description", "personal_note"]
+    source_id: int
+    application_id: int
+    job_title: str
+    excerpt: str
+
+
+class RagAskResponse(BaseModel):
+    answer: str
+    sources: list[RagSourceResponse]
 
 
 class ApplicationSkillCreate(BaseModel):

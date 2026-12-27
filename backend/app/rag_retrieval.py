@@ -1,3 +1,4 @@
+import re
 from dataclasses import dataclass
 from typing import Literal
 
@@ -30,10 +31,17 @@ def retrieve_sources(
     if not normalized_question:
         return []
 
-    search_query = func.websearch_to_tsquery(
-        TEXT_SEARCH_CONFIG,
-        normalized_question,
+    query_terms = list(
+        dict.fromkeys(re.findall(r"[^\W_]+", normalized_question, flags=re.UNICODE))
     )
+    if not query_terms:
+        return []
+
+    search_query = func.plainto_tsquery(TEXT_SEARCH_CONFIG, query_terms[0])
+    for term in query_terms[1:]:
+        search_query = search_query.op("||")(
+            func.plainto_tsquery(TEXT_SEARCH_CONFIG, term)
+        )
     application_vector = func.to_tsvector(
         TEXT_SEARCH_CONFIG,
         func.coalesce(Application.description, ""),

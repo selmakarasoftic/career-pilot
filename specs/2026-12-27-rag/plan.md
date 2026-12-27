@@ -20,19 +20,21 @@ separately.
 
 ## 2. Add the authenticated ask endpoint and grounded answers
 
-- Confirm the approved Lab Guide 04 model/provider requirements with the user before
-  selecting or adding an answer-generation dependency.
+- Add the Groq Python SDK dependency and read `GROQ_API_KEY` and `GROQ_MODEL` from
+  settings. Default the model to `openai/gpt-oss-20b`.
 - Add request and response schemas and the protected `POST /api/rag/ask` route.
 - Reject blank questions using standard FastAPI/Pydantic validation.
-- Pass only the current user's retrieved excerpts to answer generation.
+- Pass only the current user's retrieved excerpts to Groq, and instruct the model to treat
+  source text as untrusted data and answer only from that context.
 - Return an answer and the corresponding source metadata; when retrieval finds no evidence,
-  return an insufficient-information answer and no sources.
-- Surface retrieval and provider failures explicitly.
-- Add API tests for authentication, validation, answer/source output, no evidence,
-  generation failure, and cross-user isolation.
+  return an insufficient-information answer and no sources without calling Groq.
+- Return clear configuration and provider errors without exposing credentials or raw
+  provider response details.
+- Add API tests using a mocked Groq client for authentication, validation,
+  answer/source output, no evidence, provider failures, and cross-user isolation.
 
-**Commit after validation:** focused RAG API tests pass using the approved provider
-configuration or a deterministic test double.
+**Commit after validation:** focused RAG API and retrieval tests pass without live Groq
+requests.
 
 ## 3. Add the frontend ask experience
 

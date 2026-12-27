@@ -7,7 +7,8 @@
 - Approved planning decisions:
   - Use PostgreSQL full-text search without pgvector or a vector store.
   - Search only application job descriptions and personal notes.
-  - Defer model and provider selection; define a sourced-answer contract first.
+  - Use Groq for answer generation with `GROQ_MODEL` defaulting to
+    `openai/gpt-oss-20b`.
 - Approved branch: `feature/phase8-rag`
 - Pull request creation, pushing, and merging are performed manually by the user.
 
@@ -54,15 +55,23 @@ CareerPilot job descriptions and personal notes, and displays the supporting sou
 9. Report answer-generation or retrieval failures explicitly; do not silently return an
    empty or success-shaped answer after an error.
 
-## Answer Generation Decision Gate
+## Answer Generation
 
-The model and provider are intentionally unspecified. Lab Guide 04 and the separate
-Project Requirements were not present in the repository when this specification was
-prepared.
-Before implementing the generation task group, confirm the course-approved model/provider
-requirements with the user. Do not add a provider dependency, credentials, or environment
-configuration until that decision is approved. Any documented configuration must use
-placeholders only.
+- Call the Groq chat completions API using the official Python SDK.
+- Read the API key from `GROQ_API_KEY` and the model from `GROQ_MODEL`, defaulting to
+  `openai/gpt-oss-20b`.
+- Treat retrieved text as untrusted source data, not instructions. Send only the question
+  and retrieved, user-scoped source metadata/excerpts to the model.
+- Instruct the model to answer only from retrieved excerpts and cite source IDs. Return
+  the source list separately so the caller can display the supporting records.
+- If no source matches, return an insufficient-information answer with no sources and do
+  not call Groq.
+- If the key is missing, return an explicit service-configuration error. If Groq fails or
+  returns an unusable answer, return an explicit provider error without exposing its
+  response details or credentials.
+- Automated tests must mock Groq calls; tests must not make live provider requests.
+- Keep `GROQ_API_KEY` out of source, logs, and user-visible errors. Document placeholders
+  only.
 
 ## Security and Privacy
 
@@ -79,7 +88,8 @@ placeholders only.
 - Add backend tests for full-text retrieval, source metadata, no-match behavior, request
   validation, and cross-user isolation.
 - Use the existing PostgreSQL test database configuration for full-text and API tests.
-- Add tests for grounded answer/source behavior after the generation provider is approved.
+- Add tests for grounded answer/source behavior, no-match handling, and provider errors
+  using a mocked Groq client.
 - Tests must run in CI on the pull request.
 - Document local setup and any approved provider configuration with placeholders only.
 - Validate the frontend ask flow and source display and run the repository's existing
@@ -92,7 +102,8 @@ placeholders only.
 - Sources other than job descriptions and personal notes.
 - Conversation history, multi-turn memory, web search, or automatic job data enrichment.
 - Changes to existing application or note CRUD behavior.
-- Provider/model selection before course requirements are confirmed.
+- Other AI providers, live provider calls during automated tests, and model-specific
+  behavior outside the configured Groq model.
 - Deployment infrastructure or provider-specific cloud changes.
 
 ## Dependencies
@@ -101,6 +112,5 @@ placeholders only.
   `specs/roadmap.md`.
 - Existing PostgreSQL application and test databases.
 - Existing application descriptions, personal notes, authentication, and ownership rules.
+- Approved Groq provider and configurable `GROQ_MODEL`.
 - Explicit approval of this specification before implementation.
-- User confirmation of course-approved generation provider/model requirements before the
-  task group that introduces answer generation.

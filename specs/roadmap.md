@@ -278,7 +278,8 @@ demonstrated successfully through Copilot CLI.
   vector storage, RAG-only tables, or a separate ingestion pipeline.
 - Provide an authenticated `POST /api/rag/ask` endpoint and display source-backed answers
   in the React application.
-- Defer model/provider selection until the user confirms the course requirements.
+- Use the user-approved Groq provider with configurable `GROQ_MODEL`, defaulting to
+  `openai/gpt-oss-20b`.
 - Preserve user isolation during retrieval and answer generation.
 - Document setup using placeholder environment values only.
 
