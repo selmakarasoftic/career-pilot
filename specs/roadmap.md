@@ -266,7 +266,7 @@ demonstrated successfully through Copilot CLI.
 
 ## Phase 8: RAG
 
-**Status: Specification approved on `feature/phase8-rag`; implementation not started.**
+**Status: Completed — validated and merged in PR #17. Both GitHub Actions checks passed.**
 
 **Objective:** Add a user-scoped RAG ask feature.
 
@@ -298,6 +298,10 @@ answers, (3) React ask and source display, and (4) documentation and phase valid
 **Done when:** Approved questions return source-backed answers, unauthorized data cannot
 be retrieved, the frontend displays source information, setup is documented, and required
 tests pass.
+
+**Completion record:** Phase 8 was validated and merged in PR #17. All GitHub Actions
+checks passed. The full backend suite passed 102 tests, 10 focused RAG tests passed, the
+frontend production build succeeded, and manual validation with the real Groq API passed.
 
 **Dependencies:** Stable core API and course-material requirements.
 
