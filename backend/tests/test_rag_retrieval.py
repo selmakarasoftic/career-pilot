@@ -149,3 +149,72 @@ def test_retrieve_sources_orders_matches_by_full_text_rank(retrieval_session):
         "job_description",
     ]
     assert sources[0].score > sources[1].score
+
+
+def test_retrieve_sources_uses_updated_description_and_note_text(retrieval_session):
+    db, user_ids = retrieval_session
+    owner = create_user(db, user_ids)
+    application = create_application(
+        db,
+        owner,
+        job_title="Platform Engineer",
+        description="Legacy cobalt networking requirements.",
+    )
+    note = PersonalNote(
+        user_id=owner.id,
+        application_id=application.id,
+        content="Legacy cobalt interview preparation.",
+    )
+    db.add(note)
+    db.commit()
+
+    application.description = "Current violet observability requirements."
+    note.content = "Current violet system design preparation."
+    db.commit()
+
+    updated_sources = retrieve_sources(db, owner.id, "violet")
+
+    assert {source.source_type for source in updated_sources} == {
+        "job_description",
+        "personal_note",
+    }
+    assert retrieve_sources(db, owner.id, "cobalt") == []
+
+
+def test_retrieve_sources_excludes_other_users_personal_notes(retrieval_session):
+    db, user_ids = retrieval_session
+    owner = create_user(db, user_ids)
+    other_user = create_user(db, user_ids)
+    owned_application = create_application(
+        db,
+        owner,
+        job_title="Owner Researcher",
+        description="Unrelated owner application description.",
+    )
+    foreign_application = create_application(
+        db,
+        other_user,
+        job_title="Foreign Researcher",
+        description="Unrelated foreign application description.",
+    )
+    owned_note = PersonalNote(
+        user_id=owner.id,
+        application_id=owned_application.id,
+        content="Ultranebula optical calibration for owner instrument.",
+    )
+    foreign_note = PersonalNote(
+        user_id=other_user.id,
+        application_id=foreign_application.id,
+        content="Ultranebula optical calibration for foreign instrument.",
+    )
+    db.add_all([owned_note, foreign_note])
+    db.commit()
+
+    sources = retrieve_sources(db, owner.id, "ultranebula optical calibration")
+
+    assert len(sources) == 1
+    assert sources[0].source_type == "personal_note"
+    assert sources[0].source_id == owned_note.id
+    assert sources[0].application_id == owned_application.id
+    assert sources[0].source_id != foreign_note.id
+    assert sources[0].application_id != foreign_application.id
