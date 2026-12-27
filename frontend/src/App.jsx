@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import {
+  askRag,
   createApplication,
   createCompany,
   createSkill,
@@ -203,6 +204,7 @@ function Dashboard() {
         <nav aria-label="Primary navigation">
           <button type="button" onClick={() => navigate("/dashboard")}>Dashboard</button>
           <button type="button" onClick={() => navigate("/applications")}>Applications</button>
+          <button type="button" onClick={() => navigate("/ask")}>Ask</button>
           <button type="button" onClick={() => navigate("/companies")}>Companies</button>
           <button type="button" onClick={() => navigate("/skills")}>Skills</button>
         </nav>
@@ -277,6 +279,7 @@ function ApplicationNavigation({ authenticatedUser, onLogout }) {
       <nav aria-label="Primary navigation">
         <button type="button" onClick={() => navigate("/dashboard")}>Dashboard</button>
         <button type="button" onClick={() => navigate("/applications")}>Applications</button>
+        <button type="button" onClick={() => navigate("/ask")}>Ask</button>
         <button type="button" onClick={() => navigate("/companies")}>Companies</button>
         <button type="button" onClick={() => navigate("/skills")}>Skills</button>
       </nav>
@@ -285,6 +288,120 @@ function ApplicationNavigation({ authenticatedUser, onLogout }) {
         <button type="button" onClick={onLogout}>Logout</button>
       </div>
     </header>
+  );
+}
+
+function RagAskPage() {
+  const accessToken = useAuthStore((state) => state.accessToken);
+  const user = useAuthStore((state) => state.user);
+  const clearAuthenticated = useAuthStore((state) => state.clearAuthenticated);
+  const [question, setQuestion] = useState("");
+  const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleLogout() {
+    try {
+      await logout(accessToken);
+    } catch (requestError) {
+      if (requestError.status === 401) {
+        clearAuthenticated();
+        navigate("/login");
+        return;
+      }
+      setError(requestError.message);
+    }
+    clearAuthenticated();
+    navigate("/login");
+  }
+
+  async function handleAsk(event) {
+    event.preventDefault();
+    setLoading(true);
+    setError("");
+    setResult(null);
+    try {
+      const response = await askRag(accessToken, question);
+      if (useAuthStore.getState().accessToken !== accessToken) return;
+      setResult(response);
+    } catch (requestError) {
+      if (useAuthStore.getState().accessToken !== accessToken) return;
+      if (requestError.status === 401) {
+        clearAuthenticated();
+        navigate("/login");
+      } else {
+        setError(requestError.message);
+      }
+    } finally {
+      if (useAuthStore.getState().accessToken === accessToken) {
+        setLoading(false);
+      }
+    }
+  }
+
+  return (
+    <div className="app-shell">
+      <ApplicationNavigation authenticatedUser={user} onLogout={handleLogout} />
+      <main>
+        <div className="page-heading">
+          <div>
+            <p className="eyebrow">Career knowledge</p>
+            <h1>Ask CareerPilot</h1>
+          </div>
+        </div>
+        <section className="panel" aria-labelledby="rag-question-heading">
+          <h2 id="rag-question-heading">Ask a question</h2>
+          <p>Answers use your job descriptions and personal notes.</p>
+          <form className="rag-question-form" onSubmit={handleAsk}>
+            <label htmlFor="rag-question">Question</label>
+            <textarea
+              id="rag-question"
+              value={question}
+              onChange={(event) => setQuestion(event.target.value)}
+              maxLength={2000}
+              placeholder="What experience is relevant to my saved roles?"
+              rows={4}
+              required
+            />
+            <button type="submit" disabled={loading || !question.trim()}>
+              {loading ? "Asking..." : "Ask"}
+            </button>
+          </form>
+          {loading && <p role="status">Searching your job descriptions and notes...</p>}
+          {error && <p className="error" role="alert">{error}</p>}
+          {result && (
+            <section className="rag-result" aria-live="polite">
+              <h2>Answer</h2>
+              <p className="rag-answer">{result.answer}</p>
+              {result.sources.length === 0 ? (
+                <p className="empty" role="status">
+                  No matching sources were found in your job descriptions or notes.
+                </p>
+              ) : (
+                <section aria-labelledby="rag-sources-heading">
+                  <h3 id="rag-sources-heading">Sources</h3>
+                  <ul className="rag-source-list">
+                    {result.sources.map((source) => (
+                      <li key={`${source.source_type}-${source.source_id}`}>
+                        <article className="rag-source-card">
+                          <p className="eyebrow">
+                            {source.source_type === "job_description"
+                              ? "Job description"
+                              : "Personal note"}
+                          </p>
+                          <h4>{source.job_title}</h4>
+                          <p>{source.excerpt}</p>
+                        </article>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </section>
+          )}
+        </section>
+      </main>
+    </div>
   );
 }
 
@@ -928,6 +1045,7 @@ function App() {
       (route === "/dashboard" ||
         route === "/applications" ||
         route.startsWith("/applications/") ||
+        route === "/ask" ||
         route === "/companies" ||
         route === "/skills") &&
       !accessToken
@@ -947,6 +1065,10 @@ function App() {
   if (route === "/companies" || route === "/skills") {
     if (!accessToken) return <AuthForm mode="login" />;
     return <ResourceManagementPage key={route} resourceType={route.slice(1)} />;
+  }
+  if (route === "/ask") {
+    if (!accessToken) return <AuthForm mode="login" />;
+    return <RagAskPage />;
   }
   if (route === "/register") return <AuthForm mode="register" />;
   return <AuthForm mode="login" />;
