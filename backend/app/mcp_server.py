@@ -43,12 +43,29 @@ def _application_dict(application: Application) -> dict:
     return ApplicationResponse.model_validate(application).model_dump(mode="json")
 
 
+def _validate_status_code(
+    status_code: ApplicationStatusCode | None,
+) -> None:
+    if status_code is None:
+        return
+    if status_code not in {
+        "saved",
+        "applied",
+        "interviewing",
+        "offer_received",
+        "rejected",
+        "withdrawn",
+    }:
+        raise ToolError("Invalid application status")
+
+
 @mcp.tool()
 def list_applications(
     company_id: int | None = None,
     status_code: ApplicationStatusCode | None = None,
 ) -> list[dict]:
     """List applications owned by the authenticated CareerPilot user."""
+    _validate_status_code(status_code)
     with _mcp_session() as db:
         user = _resolve_user_or_raise(db)
         try:
@@ -122,6 +139,7 @@ def create_application(
     applied_at: date | None = None,
 ) -> dict:
     """Create an application owned by the authenticated CareerPilot user."""
+    _validate_status_code(status_code)
     try:
         payload = ApplicationCreate(
             company_id=company_id,

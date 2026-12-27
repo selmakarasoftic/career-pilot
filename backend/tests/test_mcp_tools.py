@@ -3,7 +3,7 @@ from uuid import uuid4
 
 import pytest
 from mcp.server.fastmcp.exceptions import ToolError
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, select, text
 from sqlalchemy.orm import sessionmaker
 
 from app.config import settings
@@ -199,6 +199,14 @@ def test_create_application_reuses_schema_and_preserves_owner(
     assert created["status_code"] == "saved"
     assert created["job_title"] == "New MCP Role"
     assert created["company_id"] == owner_company_id
+    with tool_session() as db:
+        persisted = db.scalar(
+            select(Application).where(Application.id == created["id"])
+        )
+        assert persisted is not None
+        assert persisted.user_id == owner_id
+        assert persisted.company_id == owner_company_id
+
     with pytest.raises(ToolError, match="Resource not found"):
         mcp_server.create_application(
             company_id=other_company_id,
@@ -209,6 +217,14 @@ def test_create_application_reuses_schema_and_preserves_owner(
             company_id=owner_company_id,
             job_title="",
         )
+    with pytest.raises(ToolError, match="Invalid application status"):
+        mcp_server.create_application(
+            company_id=owner_company_id,
+            job_title="Invalid Status Role",
+            status_code="unknown",  # type: ignore[arg-type]
+        )
+    with pytest.raises(ToolError, match="Invalid application status"):
+        mcp_server.list_applications(status_code="unknown")  # type: ignore[arg-type]
 
 
 def test_all_tools_reject_a_missing_mcp_token(
