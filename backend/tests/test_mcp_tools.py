@@ -1,8 +1,10 @@
+import asyncio
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
 import pytest
 from mcp.server.fastmcp.exceptions import ToolError
+from mcp.shared.memory import create_connected_server_and_client_session
 from sqlalchemy import create_engine, select, text
 from sqlalchemy.orm import sessionmaker
 
@@ -152,6 +154,12 @@ def test_get_upcoming_interviews_is_user_scoped_and_seven_day_limited(
                     status="completed",
                 ),
                 Interview(
+                    user_id=owner.id,
+                    application_id=owner_application.id,
+                    scheduled_at=now + timedelta(days=3),
+                    status="cancelled",
+                ),
+                Interview(
                     user_id=other.id,
                     application_id=other_application.id,
                     scheduled_at=now + timedelta(days=1),
@@ -169,6 +177,36 @@ def test_get_upcoming_interviews_is_user_scoped_and_seven_day_limited(
     assert upcoming[0]["job_title"] == "Owner Interview Role"
     assert upcoming[0]["interview_type"] == "Technical"
     assert upcoming[0]["company_name"].startswith("Owner ")
+
+
+def test_sdk_in_memory_discovery_and_invocation(
+    tool_session,
+    jwt_secret: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with tool_session.begin() as db:
+        owner = User(email=f"mcp-tool-owner-{uuid4()}@example.test")
+        db.add(owner)
+        db.flush()
+        owner_id = owner.id
+
+    set_token(monkeypatch, User(id=owner_id))
+
+    async def verify() -> None:
+        async with create_connected_server_and_client_session(mcp_server.mcp) as client:
+            discovered = await client.list_tools()
+            names = {tool.name for tool in discovered.tools}
+
+            assert names == {
+                "list_applications",
+                "get_upcoming_interviews",
+                "create_application",
+            }
+
+            result = await client.call_tool("list_applications", {})
+            assert result.isError is not True
+
+    asyncio.run(verify())
 
 
 def test_create_application_reuses_schema_and_preserves_owner(

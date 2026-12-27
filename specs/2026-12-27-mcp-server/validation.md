@@ -68,7 +68,7 @@ Run focused MCP tests and the existing backend suite:
 
 ```powershell
 Set-Location backend
-.\.venv\Scripts\python.exe -m pytest tests/test_mcp_server.py
+.\.venv\Scripts\python.exe -m pytest tests/test_mcp_auth.py tests/test_mcp_tools.py
 .\.venv\Scripts\python.exe -m pytest
 ```
 
@@ -81,11 +81,40 @@ in this validation document.
 The full backend suite passed:
 
 ```text
-91 passed, 5 warnings
+92 passed, 5 warnings
 ```
 
 Warnings were existing FastAPI/Starlette deprecation warnings. No test failures or
 MCP-specific infrastructure failures occurred.
+
+## Compliance Review Results
+
+### Automated checks completed
+
+- Official MCP Python SDK: `mcp==1.30.0` is declared in `backend/requirements.txt`
+  and installed in the backend virtual environment.
+- MCP SDK in-memory client test: passed. It discovered exactly the three approved
+  tools and invoked `list_applications` through the installed SDK.
+- Missing, malformed, expired, valid, and deleted-user authentication behavior:
+  passed through focused MCP authentication tests.
+- Missing JWT behavior through all three MCP tool entry points: passed.
+- Application list isolation, company/status filtering, invalid status rejection,
+  foreign-company rejection, and cross-user exclusion: passed.
+- Upcoming interview filtering: passed for scheduled, past, completed, cancelled,
+  more-than-seven-days, and other-user rows.
+- Application creation: passed default status, validation, foreign-company rejection,
+  and a database-row assertion for the authenticated owner and owned company.
+- Invalid status through both list and create MCP interfaces: passed.
+- Full backend suite: 92 passed, 5 deprecation warnings.
+
+### Manual checks previously completed
+
+- The MCP stdio server was registered and run successfully through Copilot CLI.
+- All three tools were demonstrated through Copilot CLI.
+- The created application was verified in the CareerPilot frontend.
+- The JWT was removed after the demonstration and was not committed.
+
+No manual Copilot demonstration was repeated for this compliance review.
 
 ## Copilot CLI Demonstration
 
