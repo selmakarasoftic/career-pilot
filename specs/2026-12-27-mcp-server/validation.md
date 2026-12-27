@@ -76,6 +76,17 @@ Tests must cover authentication, all three tools, validation, and cross-user iso
 The exact test module name may be adjusted only if it remains focused and is reflected
 in this validation document.
 
+## Task Group 5 Final Test Result
+
+The full backend suite passed:
+
+```text
+91 passed, 5 warnings
+```
+
+Warnings were existing FastAPI/Starlette deprecation warnings. No test failures or
+MCP-specific infrastructure failures occurred.
+
 ## Copilot CLI Demonstration
 
 Verify from Copilot CLI:
@@ -90,6 +101,46 @@ Verify from Copilot CLI:
 
 The final validation record should identify the exact prompts used, sanitized result
 summaries, and any known MCP client limitation.
+
+## Task Group 5 Manual Record
+
+- MCP server configuration: Completed successfully with the local stdio server.
+- Fresh JWT source: CareerPilot login endpoint, obtained in the local shell only.
+- `list_applications`: Completed. Returned Junior Software Engineer, application ID 3,
+  company ID 3.
+- `get_upcoming_interviews`: Completed initially with an empty result. It returned the
+  newly scheduled Technical interview, ID 4, after the interview was added.
+- `create_application`: Completed. Created MCP Validation Role, application ID 6,
+  company ID 3, with default status `saved`.
+- Application UI/database verification: Completed. The created application was
+  visible and verified in the CareerPilot frontend.
+- Token cleanup: Completed. The demonstration session was closed and the JWT was removed
+  from the PowerShell environment.
+- Working Windows registration command:
+  `cmd.exe /c "copilot mcp add careerpilot -- .\.venv\Scripts\python.exe -m app.mcp_server"`
+- Known MCP client limitation: Direct PowerShell MCP registration failed due to argument
+  parsing; the `cmd.exe /c` form worked.
+
+## Task Group 5 Demonstration Prompts
+
+Sanitized prompts used from Copilot CLI:
+
+1. "Use CareerPilot MCP to list all of my applications."
+2. "Use CareerPilot MCP to show my scheduled interviews in the next seven days."
+3. "Use CareerPilot MCP to create an application for my owned company ID 3,
+   with job title MCP Validation Role."
+
+Sanitized results:
+
+- The application list included Junior Software Engineer (application ID 3,
+  company ID 3).
+- The first upcoming-interview call returned no rows. After a Technical interview
+  was scheduled, a later call returned interview ID 4.
+- The write call created application ID 6 for company ID 3 with status `saved`.
+- The frontend verification confirmed the created application.
+
+No JWT, database credential, password, or private user data was committed or
+included in the demonstration record.
 
 ## Documentation and Security Review
 
