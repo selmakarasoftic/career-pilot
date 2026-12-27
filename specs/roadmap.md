@@ -206,6 +206,8 @@ validated.
 
 ## Phase 6: Automation (n8n)
 
+**Status: Completed — validated and merged in PR #13. Both GitHub Actions jobs passed.**
+
 **Objective:** Add one working n8n workflow connected to CareerPilot.
 
 **Scope:**
@@ -222,6 +224,12 @@ validated.
 
 **Done when:** One workflow runs successfully and its export is committed with no live
 credentials or secrets.
+
+**Completion record:** The daily 08:00 Europe/Sarajevo interview reminder workflow was
+successfully executed in the local n8n browser UI; all three nodes completed and the
+controlled email delivery test succeeded. The existing reminder integration tests and
+full backend suite passed locally (82 backend tests passed). Both `backend-tests` and
+`frontend-build` GitHub Actions jobs passed on PR #13.
 
 **Dependencies:** Stable core backend and course-material requirements.
 
@@ -278,6 +286,8 @@ be retrieved, and setup is documented.
 - Define infrastructure using Terraform.
 - Extend the existing pull-request test workflow to deploy every merge to `main`.
 - Check the deployed `/health` endpoint after deployment.
+- Validate the existing n8n interview reminder workflow against the deployed database
+  and configure its production credentials without committing secrets.
 - Make the application publicly accessible.
 - Document the live URL and deployment setup without credentials.
 
@@ -286,6 +296,8 @@ be retrieved, and setup is documented.
 - Backend tests run in CI for every pull request.
 - The deployment pipeline deploys merges to `main` and verifies the deployed health
   endpoint.
+- The existing n8n workflow connects to the deployed database and its reminder query and
+  delivery are validated using production-configured credentials.
 
 **Done when:** The public deployment is reachable, Terraform defines the infrastructure,
 CI runs backend tests for every pull request, deployment occurs on merges to `main`, the
