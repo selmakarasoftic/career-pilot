@@ -163,7 +163,11 @@ def test_ask_uses_only_owned_sources_and_returns_source_metadata(
 
     provider, groq_factory = mock_groq(
         monkeypatch,
-        "The role requires observability deployment.",
+        "**The role requirements**:\n"
+        "- observability deployment and `PostgreSQL` experience "
+        "[job_description:12]\n"
+        "- [Your note](https://example.test/note) mentions a dashboard "
+        "[personal_note:34]",
     )
     response = client.post(
         "/api/rag/ask",
@@ -173,7 +177,11 @@ def test_ask_uses_only_owned_sources_and_returns_source_metadata(
 
     assert response.status_code == 200
     body = response.json()
-    assert body["answer"] == "The role requires observability deployment."
+    assert body["answer"] == (
+        "The role requirements:\n"
+        "observability deployment and PostgreSQL experience [job_description:12]\n"
+        "Your note mentions a dashboard [personal_note:34]"
+    )
     assert {source["source_type"] for source in body["sources"]} == {
         "job_description",
         "personal_note",
@@ -208,6 +216,12 @@ def test_ask_uses_only_owned_sources_and_returns_source_metadata(
         source["application_id"] for source in source_context
     }
     assert "untrusted data" in call["messages"][0]["content"]
+    system_prompt = call["messages"][0]["content"].lower()
+    assert "employer requirements:" in system_prompt
+    assert "experience documented in your notes:" in system_prompt
+    assert "never use a job-description source as evidence" in system_prompt
+    assert 'phrase claims as "your note says"' in system_prompt
+    assert "not independently verified" in system_prompt
 
 
 def test_ask_without_matches_does_not_call_groq(

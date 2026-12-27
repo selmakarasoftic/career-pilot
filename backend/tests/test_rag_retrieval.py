@@ -89,6 +89,10 @@ def test_retrieve_sources_finds_descriptions_and_notes(retrieval_session):
     assert by_type["personal_note"].application_id == application.id
     assert all(source.job_title == "Observability Engineer" for source in sources)
     assert all("Python" in source.excerpt for source in sources)
+    assert all(
+        "<b>" not in source.excerpt and "</b>" not in source.excerpt
+        for source in sources
+    )
 
 
 def test_retrieve_sources_is_user_scoped_and_returns_no_unmatched_rows(

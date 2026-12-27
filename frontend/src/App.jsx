@@ -347,6 +347,10 @@ function RagAskPage() {
           <div>
             <p className="eyebrow">Career knowledge</p>
             <h1>Ask CareerPilot</h1>
+            <p className="rag-guidance">
+              Job descriptions show employer requirements; personal notes are not
+              independently verified.
+            </p>
           </div>
         </div>
         <section className="panel" aria-labelledby="rag-question-heading">

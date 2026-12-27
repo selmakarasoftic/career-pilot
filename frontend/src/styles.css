@@ -294,6 +294,10 @@ button:disabled {
   margin: 1rem 0 0;
 }
 
+.rag-guidance {
+  color: var(--muted);
+}
+
 .rag-question-form button {
   justify-self: start;
 }
